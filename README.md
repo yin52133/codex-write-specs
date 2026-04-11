@@ -2,7 +2,7 @@
 
 A skill for writing technical specs that agents can actually build from.
 
-Codex and Claude Code are good at implementing and reviewing. Design docs are where they go off the rails — repeating context, arguing with themselves, writing three paragraphs where a table would do. This skill fixes that by enforcing a specific output format and a hard review gate.
+Codex is good at implementing and reviewing. Design docs are where it goes off the rails — repeating context, arguing with itself, writing three paragraphs where a table would do. This skill fixes that by enforcing a specific output format and a hard review gate.
 
 ## The Problem
 
@@ -81,9 +81,9 @@ Then invoke it when writing specs:
 
 # codex-write-specs（中文说明）
 
-一个让 agent 写出能指导施工的设计文档的 skill。
+一个让 Codex 写出能指导施工的设计文档的 skill。
 
-Codex 和 Claude Code 在实施和 review 代码上表现不错。设计文档是它们容易翻车的地方——重复上下文、自我辩论、三段话能说清楚的事写成一篇文章。这个 skill 通过强制输出格式和硬验收门槛来解决这个问题。
+Codex 在实施和 review 代码上表现不错。设计文档是它容易翻车的地方——重复上下文、自我辩论、三段话能说清楚的事写成一篇文章。这个 skill 通过强制输出格式和硬验收门槛来解决这个问题。
 
 ## 问题在哪
 
