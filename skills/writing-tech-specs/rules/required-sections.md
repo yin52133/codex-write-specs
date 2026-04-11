@@ -1,0 +1,136 @@
+# Required Sections in spec.md
+
+Every spec.md must contain all of the following in this order. Do not skip sections.
+
+---
+
+## 1. Problem and Goal
+
+Two to five sentences. State what breaks or what is missing without this system.
+Do not open with background history or motivation paragraphs.
+
+Bad:
+> Memory systems have existed for decades. Agents need context. Various approaches have been tried...
+
+Good:
+> Agents lose user preferences and project constraints across sessions. This system provides a layered local memory store with deterministic startup loading and periodic consolidation.
+
+---
+
+## 2. Scope and Non-Goals
+
+Two explicit lists. What is in V1. What is explicitly out of V1.
+
+```
+In scope:
+- startup loading
+- write evidence
+- dreaming (manual trigger)
+
+Out of scope (V1):
+- scheduled dreaming
+- multi-host sync
+- graph relationships
+```
+
+Every item excluded from V1 must be named explicitly.
+Do not write "future work may include". Name the thing or leave it out.
+
+---
+
+## 3. System Boundaries
+
+Who calls this system. What this system calls. What it does not touch.
+
+Use an ASCII diagram:
+
+```
+Claude Code / Codex
+  └── calls ──► memfold CLI
+                  ├── reads/writes ──► ~/.memfold/ (filesystem)
+                  ├── reads/writes ──► memfold.db (SQLite)
+                  └── reads/writes ──► qmd/ (index sidecar)
+```
+
+---
+
+## 4. Source of Truth Declaration
+
+Required for any system with more than one storage layer.
+
+A table showing which layer owns what, and whether it can be rebuilt from scratch.
+
+| Layer | Owns | Disposable |
+|-------|------|------------|
+| `stable/*.md` | memory content | No |
+| `SQLite` | status, scores, locks | No |
+| `boot/bundle.md` | nothing — compiled output | Yes |
+| `qmd/` | search indexes | Yes |
+
+Without this table, implementers will invent their own answers when layers disagree.
+
+---
+
+## 5. Core Decisions
+
+A numbered list. Each decision is one paragraph maximum.
+
+Format per decision:
+- **What:** the decision
+- **Why:** one or two sentences — not a debate transcript
+- **Reversal condition:** what would make this wrong
+
+Do not include rejected alternatives unless they are still active risks.
+Do not write paragraphs explaining why you considered something and rejected it.
+
+---
+
+## 6. Runtime Flows
+
+One ASCII diagram per flow. Show order, not just components.
+
+Required for each flow:
+- who initiates
+- what is called in what order
+- what the success path returns
+- what the failure branch does
+
+See [diagram-rules.md](diagram-rules.md) for diagram format requirements.
+
+---
+
+## 7. Data and Interface Contracts
+
+See [contract-rules.md](contract-rules.md) for required format.
+
+Every data object must have a minimum field table.
+Every CLI command must have parameters, success return, and named error codes.
+
+---
+
+## 8. Failure Cases and Acceptance
+
+See [acceptance-rules.md](acceptance-rules.md) for required format.
+
+Every critical capability must have a checkable completion signal.
+Zero-tolerance behaviors must be written as exact zeros.
+
+---
+
+## 9. Implementation Phases
+
+A short ordered list. Each phase has a completion signal and a blocking dependency.
+
+```
+Phase 1: core write path
+  Includes: config, state, memory_fs, mutations, boot, evidence
+  Done when: init runs cleanly; write-evidence lands in SQLite and JSONL
+  Blocks: phase 2 depends on stable write path
+
+Phase 2: retrieval and consolidation
+  Includes: retrieval, qmd_adapter, feedback, dreaming
+  Done when: dreaming runs without error; tombstone blocks re-promotion
+  Blocks: phase 3 depends on dreaming output
+```
+
+"Done when" must be an observable behavior, not "code is written".
