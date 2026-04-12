@@ -31,6 +31,8 @@ Run this before handing off the spec. Every unchecked item means the spec is not
 - [ ] V1 inclusions are listed explicitly
 - [ ] V1 exclusions are listed explicitly by name
 - [ ] Implementation phases have observable done signals
+- [ ] For incremental updates, still-correct structure and sections were preserved
+- [ ] For incremental updates, every impacted historical reference/link/example was updated in the same pass
 
 ## Cleanliness
 

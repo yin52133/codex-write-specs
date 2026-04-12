@@ -40,6 +40,35 @@ A good spec answers these five questions clearly:
 
 If the spec cannot answer all five, it is not ready.
 
+## Incremental Update Rule
+
+When updating an existing design, default to **incremental modification**, not parallel rewrite.
+
+Incremental update means:
+- keep the existing canonical doc set, file paths, and section structure when they are still correct
+- preserve still-correct goals, boundaries, flows, and architecture
+- change only the parts that are actually wrong, stale, or incomplete
+
+Incremental update is **not** limited to renaming. It may include:
+- changing responsibilities between layers or components
+- changing data structures or schema contracts
+- changing flow order or runtime behavior
+- replacing outdated design rules with new ones
+
+But it must stay scoped:
+- modify the affected design area, not the whole system by reflex
+- do not invent a parallel terminology set unless the old one is being explicitly replaced in the canonical docs
+- do not paste conversation terms directly into the spec without reconciling them against the original design
+
+When a changed design point has downstream references, you must audit and update them together:
+- README links and architecture entry points
+- integration docs
+- examples and command snippets
+- schema names, file names, and object names
+- neighboring spec sections that still describe the old behavior
+
+If current implementation still ships the old interface while the spec describes the target interface, mark that boundary explicitly using `current shipped` vs `target migration`. Do not present target-state contracts as if they are already runnable.
+
 ## Rules
 
 Detailed rules are in the `rules/` directory:

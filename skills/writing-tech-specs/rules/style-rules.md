@@ -37,6 +37,23 @@ Do not include:
 
 If a paragraph does not help an implementer make a decision or understand a constraint, delete it.
 
+## Incremental Updates
+
+Incremental update means revising the existing canonical design in place.
+
+Good:
+- Keep the original architecture and flow sections that are still correct
+- Replace only the sections whose names, duties, data model, or order are wrong
+- Make design changes locally, but propagate every affected reference
+
+Bad:
+- Rewriting the whole spec package because one layer changed
+- Creating a new parallel terminology set beside the old one
+- Changing a design term in one section but leaving the old term in links, examples, or neighboring specs
+- Calling a full redesign "incremental" after discarding the old structure
+
+If a design change affects one concept with many references, the scope is still incremental if the concept boundary is local and every impacted reference is updated in the same pass.
+
 ## References Format
 
 Each reference entry must answer: "what did we take from this, and where does it show up?"

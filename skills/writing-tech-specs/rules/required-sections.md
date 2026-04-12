@@ -2,6 +2,8 @@
 
 Every spec.md must contain all of the following in this order. Do not skip sections.
 
+When editing an existing canonical spec set, update the existing files in place unless there is a concrete reason the file/package structure itself is wrong. Do not create a second parallel spec set just to describe a revision.
+
 ---
 
 ## 1. Problem and Goal
@@ -134,3 +136,28 @@ Phase 2: retrieval and consolidation
 ```
 
 "Done when" must be an observable behavior, not "code is written".
+
+---
+
+## Incremental Revision Requirement
+
+When the task is to update an existing design:
+
+1. Identify which parts of the old design remain correct.
+2. Preserve that structure and wording where it still matches reality.
+3. Replace the wrong part in place:
+   - names
+   - responsibilities
+   - contracts
+   - flow order
+   - storage relationships
+4. Search for all impacted references and update them in the same pass.
+
+Minimum impacted-reference sweep:
+- canonical spec files in the same package
+- README / docs entry links
+- integration docs
+- examples and command snippets
+- schema/object/file names reused elsewhere
+
+If you change a contract in one file but leave its old name or behavior described elsewhere, the revision is incomplete.
