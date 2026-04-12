@@ -139,7 +139,9 @@ Phase 2: retrieval and consolidation
 
 ---
 
-## Incremental Revision Requirement
+## Incremental Revision Guidance
+
+Apply this only when revising an existing canonical design. This is conditional guidance, not a universal required section for every new `spec.md`.
 
 When the task is to update an existing design:
 

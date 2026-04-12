@@ -49,6 +49,11 @@ Incremental update means:
 - preserve still-correct goals, boundaries, flows, and architecture
 - change only the parts that are actually wrong, stale, or incomplete
 
+Precedence rule for legacy canonical specs:
+- if the existing canonical spec set predates this skill's default package or section layout, treat the legacy layout as authoritative for this update
+- do not force an old canonical spec set into the default `spec.md` package or section order just to match this skill
+- migrate to the default package or section layout only when the current file/package structure is itself wrong, misleading, or explicitly in scope for the revision
+
 Incremental update is **not** limited to renaming. It may include:
 - changing responsibilities between layers or components
 - changing data structures or schema contracts

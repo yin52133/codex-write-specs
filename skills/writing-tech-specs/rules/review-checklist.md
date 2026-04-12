@@ -1,6 +1,6 @@
 # Review Checklist
 
-Run this before handing off the spec. Every unchecked item means the spec is not done.
+Run this before handing off the spec. Every unchecked applicable item means the spec is not done.
 
 ## Contracts
 
@@ -31,8 +31,13 @@ Run this before handing off the spec. Every unchecked item means the spec is not
 - [ ] V1 inclusions are listed explicitly
 - [ ] V1 exclusions are listed explicitly by name
 - [ ] Implementation phases have observable done signals
-- [ ] For incremental updates, still-correct structure and sections were preserved
-- [ ] For incremental updates, every impacted historical reference/link/example was updated in the same pass
+
+## Incremental Updates Only
+
+Apply this section only when the task revises an existing canonical design.
+
+- [ ] Still-correct structure and sections were preserved
+- [ ] Every impacted historical reference/link/example was updated in the same pass
 
 ## Cleanliness
 
