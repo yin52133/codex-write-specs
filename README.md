@@ -321,3 +321,7 @@ skills/
 | `acceptance-rules.md` | 可检查的完成标准与零容忍门槛 |
 | `style-rules.md` | 命名、应排除内容、反重复规则、增量修订时的写法约束 |
 | `review-checklist.md` | 最终交稿检查清单，包括增量修订和反重复检查项 |
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=yin52133/codex-write-specs&type=Date)](https://www.star-history.com/#yin52133/codex-write-specs&Date)
