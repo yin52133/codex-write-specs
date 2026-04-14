@@ -1,47 +1,82 @@
+<a id="english"></a>
+
 # codex-write-specs
+
+Language: [English](#english) | [中文](#chinese)
 
 A skill for writing technical specs that agents can actually build from.
 
-Codex is good at implementing and reviewing. Design docs are where it goes off the rails — repeating context, arguing with itself, writing three paragraphs where a table would do. This skill fixes that by enforcing a specific output format and a hard review gate.
+Codex is good at implementation and review. Specs are where agents usually drift: too much motivation, not enough contracts, and no clear done signal. This skill forces the document to stay buildable.
 
 ## The Problem
 
-LLM-written design docs tend to:
+LLM-written design docs often:
 
-- open with motivation paragraphs instead of the problem
-- list components without showing call order or dependencies
-- describe state enumerations without state machines
-- write "should work correctly" instead of checkable acceptance criteria
-- mix references with self-justification
-- put conclusions after long preambles
+- open with background or motivation instead of the actual breakage
+- list modules without call order, ownership, or boundaries
+- enumerate states without explicit transitions and triggers
+- describe interfaces without success returns and named error codes
+- write "should work correctly" instead of observable acceptance criteria
+- rewrite an existing canonical spec from scratch instead of updating it in place
 
-The result is a document that reads fine but cannot guide implementation.
+The result is a document that reads smoothly but does not let the next engineer or agent implement with confidence.
 
-## What This Skill Does
+## What This Skill Enforces
 
-Enforces a structured output package:
+### Output Package
 
-- `spec.md` with nine required sections in order
+The default doc set is:
+
+- `spec.md` for the canonical design
 - `changes.md` for revision history only
-- `references.md` for design decision mappings only
+- `references.md` for decision-to-reference mappings
 - optional contract files when a section grows too large
 
-Enforces specific formats for:
+### Runtime Clarity
 
-- ASCII flow diagrams (required for every runtime flow)
-- CLI and API contracts (parameters + success return + named error codes)
-- data schemas (field tables with types, constraints, and enums)
-- state machines (explicit transitions with triggers and owners)
-- acceptance criteria (failure example + expected behavior + completion signal)
-- zero-tolerance thresholds (written as exact zeros, not percentages)
+The skill requires runtime details to be explicit:
 
-Enforces a review checklist before handoff — contracts, flows, acceptance, scope, cleanliness.
+- ASCII diagrams are the default whenever flow or structure matters
+- diagram type must match the problem: sequence, state machine, layer, dependency, or data flow
+- full diagrams must show the failure branch when behavior differs from success
+- Mermaid is allowed only when the user explicitly asks for it
+
+### Contracts and Acceptance
+
+The skill requires checkable contracts:
+
+- CLI or API contracts with parameters, success return, and named error codes
+- schema tables with field types, constraints, and enum values
+- explicit state machines with triggers and owners
+- deletion semantics and cross-storage write order when multiple layers are involved
+- acceptance criteria written as observable completion signals
+- zero-tolerance thresholds written as exact zeros, not fuzzy percentages
+
+### Incremental Revisions
+
+When revising an existing design, the default is incremental modification, not parallel rewrite:
+
+- keep the existing canonical doc set and section structure when they are still correct
+- preserve still-correct goals, boundaries, flows, and architecture
+- treat older canonical layouts as authoritative unless the package structure itself is wrong
+- replace only the wrong part in place, then update downstream links, examples, and names in the same pass
+- mark `current shipped` versus `target migration` when the code and target design still differ
+
+### Review Gate
+
+Before handoff, the spec must pass a hard checklist:
+
+- contracts are complete
+- flows show real order and failure behavior
+- scope is explicit
+- incremental-update references stay consistent
+- filler, defensive language, and non-buildable prose are removed
 
 ## Usage
 
-Place the skill in your Codex or Claude Code skill directory:
+Place the skill in your Codex skill directory:
 
-```
+```text
 skills/
 └── writing-tech-specs/
     ├── SKILL.md
@@ -55,65 +90,142 @@ skills/
         └── style-rules.md
 ```
 
-Then invoke it when writing specs:
+Then invoke it when writing or revising specs:
 
-```
+```text
 /writing-tech-specs write a spec for the memory loading system
+/writing-tech-specs update the existing retrieval spec for the new storage layout
 ```
 
 ## Structure
 
-`SKILL.md` is the entry point — overview, when to use, core rule, and links to the rules directory.
+`SKILL.md` is the entry point. It defines when to use the skill, the core rule, and the incremental-update default.
 
-`rules/` contains the detailed formatting and content rules, each in its own file:
+The `rules/` directory contains the detailed formatting and handoff rules:
 
 | File | Covers |
 |------|--------|
-| `output-package.md` | what files to produce, when to split |
-| `required-sections.md` | nine required sections with format examples |
-| `diagram-rules.md` | when to draw ASCII, when not to |
-| `contract-rules.md` | CLI, schema, state machine, deletion semantics |
-| `acceptance-rules.md` | checkable criteria, zero-tolerance thresholds |
-| `style-rules.md` | what to exclude, conclusion placement, naming |
-| `review-checklist.md` | hard gate before handing off |
+| `output-package.md` | package layout, split triggers, canonical file set |
+| `required-sections.md` | the nine required sections and incremental revision guidance |
+| `diagram-rules.md` | ASCII default, diagram types, precision levels, Mermaid mapping |
+| `contract-rules.md` | CLI/API contracts, schema tables, state machines, deletion semantics, write order |
+| `acceptance-rules.md` | checkable completion criteria and zero-tolerance thresholds |
+| `style-rules.md` | naming, exclusions, and incremental-update writing rules |
+| `review-checklist.md` | final handoff gate, including incremental-update checks |
 
 ---
 
+<a id="chinese"></a>
+
 # codex-write-specs（中文说明）
 
-一个让 Codex 写出能指导施工的设计文档的 skill。
+语言切换：[English](#english) | [中文](#chinese)
 
-Codex 在实施和 review 代码上表现不错。设计文档是它容易翻车的地方——重复上下文、自我辩论、三段话能说清楚的事写成一篇文章。这个 skill 通过强制输出格式和硬验收门槛来解决这个问题。
+一个让代理写出可直接指导实现的技术设计文档的 skill。
+
+Codex 在实现和 review 上通常没问题，真正容易跑偏的是设计文档：背景太多、契约太少、完成信号不明确。这个 skill 的目标就是把文档强行拉回“可施工”的状态。
 
 ## 问题在哪
 
-LLM 写的设计文档常见问题：
+LLM 写设计文档时常见的问题是：
 
-- 开头是大段背景介绍，而不是问题陈述
-- 列了组件，但没有调用顺序和依赖关系
-- 列了状态枚举，但没有状态机（谁触发哪个转换）
-- 写"应该正常工作"而不是可检验的验收标准
-- reference 里夹着自我辩护
-- 结论藏在长段铺垫之后
+- 开头先铺背景和动机，而不是先说清楚到底哪里坏了
+- 列了模块，但没有调用顺序、责任归属和系统边界
+- 列了状态，但没有显式写出转换关系和触发条件
+- 写了接口，却没有成功返回和具名错误码
+- 写“应该正常工作”，而不是可观测的验收标准
+- 修改既有 canonical spec 时，整套重写，而不是原地增量修订
 
-结果是一份读起来还行、但没法指导施工的文档。
+结果就是文档读起来顺，但下一位工程师或代理还是没法放心开工。
 
-## 这个 Skill 做什么
+## 这个 Skill 强制什么
 
-强制输出包结构：
+### 输出包
 
-- `spec.md` 包含九个必写节，顺序固定
-- `changes.md` 只放修订记录
-- `references.md` 只放参考项目和设计决策映射
-- 节内容超出一屏时拆成独立 contract 文件
+默认文档包结构是：
 
-强制格式：
+- `spec.md`：canonical design 文档
+- `changes.md`：只记录修订历史
+- `references.md`：只记录设计决策与参考资料的映射
+- 当某一节过大时，拆分出独立 contract 文件
 
-- ASCII 流程图（每个运行时流程必须有）
-- CLI/API 契约（参数 + 成功返回 + 带名字的错误码）
-- 数据 schema（字段表含类型、约束、枚举值）
-- 状态机（显式写出触发条件和负责方）
-- 验收标准（失败样例 + 期望行为 + 可观测的完成信号）
-- 零容忍门槛（写精确的零，不是百分比）
+### 运行时清晰度
 
-交稿前有硬门槛清单——契约、流程图、验收、范围、内容清洁度。
+凡是流程或结构重要的地方，都必须写清楚：
+
+- 默认使用 ASCII 图，而不是拿散文代替流程
+- 图类型要和问题匹配：时序图、状态机、分层图、依赖图、数据流图
+- 只要成功和失败路径不同，完整图里就必须画出失败分支
+- Mermaid 不是默认选项，只有用户明确要求时才使用
+
+### 契约和验收
+
+所有关键约束都必须可检查：
+
+- CLI/API 契约必须包含参数、成功返回、具名错误码
+- schema 表必须写字段类型、约束、枚举值
+- 状态机必须写清触发条件和责任方
+- 多存储层系统必须声明删除语义和跨层写入顺序
+- 验收标准必须写成可观测的完成信号
+- 零容忍门槛必须写成精确的零，不能写模糊百分比
+
+### 增量修订
+
+如果是在修改既有设计，默认做增量修订，不做平行重写：
+
+- 现有 canonical 文档包和章节结构如果还是对的，就保留
+- 目标、边界、流程、架构里仍然正确的部分要保留
+- 旧版 canonical layout 如果本身没错，就按旧布局继续修，不强行改成新的默认包结构
+- 只在原位置替换真正错误、过时或缺失的部分，并在同一轮里更新相关链接、示例、名称
+- 如果代码现在还在跑旧接口，而文档写的是目标接口，要明确标记 `current shipped` 和 `target migration`
+
+### 交稿前硬门槛
+
+交稿前必须通过一轮硬性检查：
+
+- 契约完整
+- 流程图体现真实顺序和失败行为
+- 范围明确
+- 增量修订相关的历史引用保持一致
+- 去掉填充段落、防御性语言和无法指导施工的描述
+
+## 用法
+
+把这个 skill 放进 Codex 的 skill 目录：
+
+```text
+skills/
+└── writing-tech-specs/
+    ├── SKILL.md
+    └── rules/
+        ├── output-package.md
+        ├── required-sections.md
+        ├── diagram-rules.md
+        ├── contract-rules.md
+        ├── acceptance-rules.md
+        ├── review-checklist.md
+        └── style-rules.md
+```
+
+写新 spec 或修改旧 spec 时这样调用：
+
+```text
+/writing-tech-specs write a spec for the memory loading system
+/writing-tech-specs update the existing retrieval spec for the new storage layout
+```
+
+## 结构
+
+`SKILL.md` 是入口文件，定义了什么时候该用这个 skill、核心判断标准，以及增量修订的默认策略。
+
+`rules/` 目录放具体格式规则和交稿前检查规则：
+
+| 文件 | 作用 |
+|------|------|
+| `output-package.md` | 文档包结构、拆分条件、canonical 文件集合 |
+| `required-sections.md` | 九个必写节，以及增量修订时的更新要求 |
+| `diagram-rules.md` | ASCII 默认规则、图类型、精度层级、Mermaid 对应方式 |
+| `contract-rules.md` | CLI/API 契约、schema 表、状态机、删除语义、写入顺序 |
+| `acceptance-rules.md` | 可检查的完成标准与零容忍门槛 |
+| `style-rules.md` | 命名、应排除内容、增量修订时的写法约束 |
+| `review-checklist.md` | 最终交稿检查清单，包括增量修订检查项 |
