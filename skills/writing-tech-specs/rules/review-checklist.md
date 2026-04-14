@@ -31,6 +31,7 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 - [ ] V1 inclusions are listed explicitly
 - [ ] V1 exclusions are listed explicitly by name
 - [ ] Implementation phases have observable done signals
+- [ ] Each phase describes a distinct work slice instead of restating scope or architecture
 
 ## Incremental Updates Only
 
@@ -46,3 +47,5 @@ Apply this section only when the task revises an existing canonical design.
 - [ ] No filler header with no content under it
 - [ ] No "in the future we might..." language
 - [ ] Conclusions come before reasoning in every paragraph
+- [ ] No decision is repeated across adjacent prose, bullets, and phases without net-new information
+- [ ] No section paraphrases the user request or previous section as filler

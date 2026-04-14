@@ -1,13 +1,13 @@
 ---
 name: writing-tech-specs
-description: Use when writing a technical design doc, RFC, architecture spec, interface contract, schema, state machine, or implementation spec for engineers and the next coding agent.
+description: Use when writing a technical plan, implementation plan, workflow/process plan, RFC, architecture spec, interface contract, schema, state machine, migration plan, rollout plan, or implementation spec for engineers and the next coding agent.
 ---
 
-# Writing Technical Specs
+# Writing Technical Specs And Plans
 
 ## Overview
 
-Write specs that let an engineer or the next agent start implementation without guessing.
+Write specs and plans that let an engineer or the next agent start implementation without guessing.
 
 The document is not a transcript of the discussion. It is a build document.
 
@@ -15,6 +15,9 @@ The document is not a transcript of the discussion. It is a build document.
 
 Use this when the user wants to:
 
+- write an implementation plan
+- write a workflow plan or process flow plan for a technical change
+- write a migration plan, rollout plan, or cutover plan for a technical change
 - write an architecture doc
 - write an RFC
 - define interfaces or CLI contracts
@@ -25,12 +28,13 @@ Use this when the user wants to:
 Do not use this for:
 
 - narrative project updates
+- generic project management checklists with no technical design content
 - user-facing marketing docs
 - meeting notes preserved as-is
 
 ## Core Rule
 
-A good spec answers these five questions clearly:
+A good spec or plan answers these five questions clearly:
 
 1. What problem is being solved?
 2. What are the system boundaries?
@@ -39,6 +43,23 @@ A good spec answers these five questions clearly:
 5. How does an implementer know they are done?
 
 If the spec cannot answer all five, it is not ready.
+
+## Anti-Repetition Rule
+
+Every paragraph, bullet, table, and phase entry must add net-new information.
+
+Do not:
+- restate the same decision in prose, bullets, and phase lists
+- paraphrase the user's request just to make the document longer
+- repeat motivation or scope language across multiple sections
+- restate the same flow in both prose and diagram unless each adds different information
+- use implementation phases to re-summarize the system instead of describing distinct work slices
+
+Keep exactly one strongest version of each point.
+
+Deletion test:
+- if a sentence can be removed without losing a decision, dependency, interface, owner, risk, or done signal, delete it
+- if two adjacent bullets say the same thing with different wording, merge them
 
 ## Incremental Update Rule
 

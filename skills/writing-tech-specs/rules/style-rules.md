@@ -37,6 +37,34 @@ Do not include:
 
 If a paragraph does not help an implementer make a decision or understand a constraint, delete it.
 
+## Anti-Repetition
+
+Every paragraph or bullet must add net-new information.
+
+Allowed additions:
+- a new decision
+- a new constraint
+- a new dependency
+- a new owner or caller
+- a new interface detail
+- a new acceptance signal
+
+Bad:
+- saying the same conclusion in prose and then repeating it in bullets
+- rewriting the user's prompt in more formal language without adding decisions
+- repeating the same scope statement in `Problem`, `Core Decisions`, and `Implementation Phases`
+- describing a flow in prose right above a diagram when the prose adds nothing the diagram does not already show
+- using each phase to re-explain the architecture instead of defining distinct execution slices
+
+Good:
+- `Problem` says what breaks
+- `Runtime Flows` shows call order and failure behavior
+- `Implementation Phases` says what lands first, what blocks next, and what observable state proves the phase is done
+
+Wheel-spinning test:
+- if deleting a sentence does not remove a decision, dependency, contract, or completion signal, delete it
+- if two neighboring bullets differ only in wording, keep the sharper one
+
 ## Incremental Updates
 
 Incremental update means revising the existing canonical design in place.

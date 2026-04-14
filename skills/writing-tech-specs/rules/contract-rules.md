@@ -1,15 +1,20 @@
 # Contract Rules
 
+Apply this file when the document introduces or changes a runtime entry point, interface, schema, state machine, or storage behavior.
+
+Do not force this section into a workflow, rollout, migration, or cutover plan that only sequences existing operations.
+If the plan depends on an existing contract without changing it, name the canonical contract and point to it instead of rewriting it.
+
 ## Minimum Required Contracts
 
-Every implemented system must define:
+Every implemented system, or every plan that changes system behavior, must define:
 
 - one runtime entry contract (CLI or API)
 - one persistent storage contract (schema)
 - one source of truth declaration
 - one deletion semantics declaration
 
-If implementation would stall on a missing field, missing return value, or missing error behavior, the contract is incomplete.
+If implementation or migration would stall on a missing field, missing return value, or missing error behavior, the contract is incomplete.
 
 ## Data Object Format
 

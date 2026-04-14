@@ -1,6 +1,14 @@
 # Required Sections in spec.md
 
-Every spec.md must contain all of the following in this order. Do not skip sections.
+Every architecture/design spec in `spec.md` must contain all of the following in this order. Do not skip sections.
+
+Implementation plans that define a concrete system change can use the same full template.
+
+Workflow plans, migration plans, rollout plans, and cutover plans should use the same discipline, but only the sections that actually apply. Do not invent interfaces, schemas, storage ownership, or runtime behavior just to satisfy a template.
+
+For plan-first documents that coordinate an existing system rather than redefine it:
+- always keep `Problem and Goal`, `Scope and Non-Goals`, `Core Decisions`, `Failure Cases and Acceptance`, and `Implementation Phases`
+- include `System Boundaries`, `Source of Truth Declaration`, `Runtime Flows`, and `Data and Interface Contracts` only when the plan changes or depends on those things materially
 
 When editing an existing canonical spec set, update the existing files in place unless there is a concrete reason the file/package structure itself is wrong. Do not create a second parallel spec set just to describe a revision.
 
@@ -91,6 +99,8 @@ Do not write paragraphs explaining why you considered something and rejected it.
 
 One ASCII diagram per flow. Show order, not just components.
 
+For workflow, migration, rollout, or cutover plans, use this section only when a diagram adds real sequencing or branch clarity beyond the phase list.
+
 Required for each flow:
 - who initiates
 - what is called in what order
@@ -104,6 +114,8 @@ See [diagram-rules.md](diagram-rules.md) for diagram format requirements.
 ## 7. Data and Interface Contracts
 
 See [contract-rules.md](contract-rules.md) for required format.
+
+For workflow, migration, rollout, or cutover plans, include this section only when the plan introduces or changes an interface, schema, state machine, or storage write behavior. Do not manufacture contract text for unchanged surfaces.
 
 Every data object must have a minimum field table.
 Every CLI command must have parameters, success return, and named error codes.
@@ -123,6 +135,8 @@ Zero-tolerance behaviors must be written as exact zeros.
 
 A short ordered list. Each phase has a completion signal and a blocking dependency.
 
+For planning documents, this section is the execution plan. It must describe distinct work slices, not restate the problem statement in phase form.
+
 ```
 Phase 1: core write path
   Includes: config, state, memory_fs, mutations, boot, evidence
@@ -136,6 +150,8 @@ Phase 2: retrieval and consolidation
 ```
 
 "Done when" must be an observable behavior, not "code is written".
+If two phases say the same thing with different wording, merge them.
+If a phase entry re-explains system architecture instead of describing what lands in that phase, rewrite it.
 
 ---
 
