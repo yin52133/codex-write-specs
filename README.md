@@ -62,6 +62,42 @@ Requirements:
 /writing-tech-specs update the existing storage spec for the new ownership model
 ```
 
+## Local validation
+
+This repo includes a local validator at `scripts/validate_writing_tech_specs.py`.
+
+Use it in three modes:
+
+```bash
+python3 scripts/validate_writing_tech_specs.py repo-check
+python3 scripts/validate_writing_tech_specs.py spec-check /path/to/spec.md
+python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/spec.md
+```
+
+What each mode checks:
+
+- `repo-check`: repository self-check for `README.md`, `SKILL.md`, `rules/`, local links, and rule-list drift
+- `spec-check`: required structure plus high-confidence bad smells such as request parroting, missing concrete phase details, vague acceptance language, and silent-success fallback semantics
+- `preflight-send`: privacy and leakage gate before sending a spec to any API; blocks obvious secrets, private absolute paths, and custom blocked terms/domains
+
+Optional preflight config:
+
+Create `.writing-tech-specs-guard.json` near the spec or pass `--config` explicitly.
+
+```json
+{
+  "blocked_terms": ["AlphaSecretProject"],
+  "blocked_domains": ["internal.example.com"],
+  "blocked_path_prefixes": ["/mnt/private/"],
+  "blocked_repo_names": ["private-strategy-repo"]
+}
+```
+
+Exit behavior:
+
+- `ERROR` findings return non-zero and should block CI or API handoff
+- `WARN` findings are smell-level review prompts and do not fail by themselves
+
 ---
 
 <a id="chinese"></a>
@@ -127,3 +163,39 @@ Requirements:
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
 ```
+
+## 本地校验
+
+仓库内置了一个本地校验脚本：`scripts/validate_writing_tech_specs.py`。
+
+支持三种模式：
+
+```bash
+python3 scripts/validate_writing_tech_specs.py repo-check
+python3 scripts/validate_writing_tech_specs.py spec-check /path/to/spec.md
+python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/spec.md
+```
+
+三种模式分别检查：
+
+- `repo-check`：仓库自检，检查 `README.md`、`SKILL.md`、`rules/`、本地链接，以及规则文件清单是否漂移
+- `spec-check`：检查必要结构和高置信坏味道，例如需求复述、阶段描述不具体、验收空话、静默成功式兜底
+- `preflight-send`：在把 spec 发给任何 API 前做泄露门禁，阻断明显的密钥、私有绝对路径，以及自定义敏感词/域名
+
+可选的门禁配置：
+
+可以在 spec 附近放一个 `.writing-tech-specs-guard.json`，或者通过 `--config` 显式传入。
+
+```json
+{
+  "blocked_terms": ["AlphaSecretProject"],
+  "blocked_domains": ["internal.example.com"],
+  "blocked_path_prefixes": ["/mnt/private/"],
+  "blocked_repo_names": ["private-strategy-repo"]
+}
+```
+
+退出语义：
+
+- 出现 `ERROR` 会返回非零，适合阻断 CI 或 API 发送
+- `WARN` 只表示设计味道提示，本身不会失败
