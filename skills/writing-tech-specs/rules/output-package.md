@@ -1,49 +1,59 @@
-# Output Package
+# Output Package Guidance
 
-Default to a doc set, not one giant file.
+Default to the smallest document set that can carry the change clearly.
 
-## Required Files
+## Start From Existing Conventions
 
-- `spec.md` — main document: problem, scope, flows, contracts, acceptance, phases
-- `changes.md` — revision log only
-- `references.md` — references and design decision mappings only
+If the repository already has a canonical place for specs, plans, change logs, or task tracking, keep it.
+Do not invent a new package shape just because this skill shows a possible pattern.
 
-For plan-first work, keep one canonical `spec.md` unless a separate file is genuinely needed for audience or size.
-Do not create both `plan.md` and `spec.md` if they restate the same content.
+If no convention exists, prefer:
+- one main document for the change
+- optional sidecars only when they add distinct information
 
-## Optional Contract Files
+## Common Package Shapes
 
-Add these when a section in `spec.md` exceeds one screen:
+Small changes:
+- one main design or plan document
 
-- `cli-contract.md`
-- `api-contract.md`
+Medium changes:
+- one main document
+- one or two companion files for large contracts or rollout details
+
+Large systems:
+- one canonical entry document
+- topic files grouped by domain or phase when the main document becomes hard to scan
+
+## Useful Companion Files
+
+Use companion files only when they prevent clutter or ambiguity.
+
+Common examples:
+- `interface-contracts.md`
 - `schema.md`
-- `filesystem-layout.md`
 - `state-machine.md`
-- `host-integration.md`
+- `rollout.md`
+- `references.md`
+- the repository's existing revision-log file, when one already exists
+- a task or checklist file only when execution tracking is part of the requested deliverable
 
-**Split trigger:** if one section requires scrolling to read, it belongs in its own file.
+## One Source Per Purpose
 
-For migration, rollout, or workflow-heavy documents, split by topic inside the same canonical doc set.
+Keep exactly one canonical source for each purpose:
+- one main spec or plan
+- one execution tracker, if any
+- one revision log, if any
 
-Good:
-- `04-cutover.md`
-- `05-validation.md`
+Bad patterns:
+- two top-level documents that restate the same content
+- two status trackers that disagree about progress
+- a top-level file per minor decision
 
-Bad:
-- `spec.md` plus `migration-plan.md` that repeats the same plan
-- `spec.md` plus `workflow.md` that mirrors the same execution steps
+## Split Triggers
 
-## Numbered Files for Large Systems
+Split content into a companion file when:
+- one section becomes hard to scan in a normal review pass
+- a contract needs tables or examples that would bury the main flow
+- rollout or migration steps are detailed enough to distract from the core design
 
-For systems with many independent subsystems, number by topic:
-
-- `01-overview.md`
-- `02-loading.md`
-- `03-storage.md`
-- ...
-
-## What Not to Do
-
-Do not stuff everything into one monolithic document.
-Do not create a file per decision — group by topic.
+Do not split just to create the appearance of structure.

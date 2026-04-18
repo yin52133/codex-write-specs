@@ -1,39 +1,46 @@
 # Style Rules
 
+## Hard Language Rule
+
+Do not use `不是X，而是Y` or `not X, but Y` constructions.
+Write the decision directly.
+
+Bad:
+> 重点不是灵活性，而是可预测性。
+
+Good:
+> 重点是可预测性。灵活性不在这次修订范围内。
+
 ## Conclusion Placement
 
 Put the decision or rule first. Put the reasoning after.
 
 Bad:
-> We considered several approaches. After discussion, we decided that using append-only JSONL would be simpler. Therefore, evidence files are append-only.
+> We considered several approaches. After discussion, append-only storage looked simpler. Therefore, the audit log stays append-only.
 
 Good:
-> Evidence files are append-only JSONL. Rationale: simpler recovery, no partial-write risk.
+> The audit log stays append-only. Rationale: simpler recovery and lower partial-write risk.
 
 ## Naming
 
 Prefer names that reveal function immediately.
 
-Good: `长期记忆`, `工作记录`, `历史档案`, `启动包`
-Good: `stable-memory`, `work-evidence`, `boot-bundle`
-
+Good: `request-ledger`, `artifact-store`, `deployment-bundle`, `retry-policy`
 Bad: names that require two paragraphs of explanation before they make sense
-Bad: names that sound architectural but hide responsibility
 
 If a name still needs explanation after reading it, rename it.
 
 ## What to Exclude
 
 Do not include:
-
 - history of the discussion or design iterations
 - rejected alternatives unless they are still active risks
-- paragraphs explaining "why we considered X" when X was not chosen
-- self-justifying language about plagiarism, licensing, attribution
+- paragraphs explaining why something was considered when it was not chosen
+- defensive language about originality, attribution, or intent
 - reference entries that do not map to a specific decision
-- filler sections with a heading but no content under it
+- filler sections with a heading but no substance
 - motivation paragraphs before the problem statement
-- "in the future we might..." language
+- vague "in the future we might" language
 
 If a paragraph does not help an implementer make a decision or understand a constraint, delete it.
 
@@ -70,27 +77,24 @@ Wheel-spinning test:
 Incremental update means revising the existing canonical design in place.
 
 Good:
-- Keep the original architecture and flow sections that are still correct
-- Replace only the sections whose names, duties, data model, or order are wrong
-- Make design changes locally, but propagate every affected reference
+- keep the original sections that are still correct
+- replace only the sections whose names, duties, data model, or order are wrong
+- propagate every affected reference in the same pass
 
 Bad:
-- Rewriting the whole spec package because one layer changed
-- Creating a new parallel terminology set beside the old one
-- Changing a design term in one section but leaving the old term in links, examples, or neighboring specs
-- Calling a full redesign "incremental" after discarding the old structure
-
-If a design change affects one concept with many references, the scope is still incremental if the concept boundary is local and every impacted reference is updated in the same pass.
+- rewriting the whole spec package because one layer changed
+- creating a new parallel terminology set beside the old one
+- changing a design term in one section but leaving the old term in links, examples, or neighboring specs
 
 ## References Format
 
-Each reference entry must answer: "what did we take from this, and where does it show up?"
+Each reference entry must answer: what did we take from this, and where does it show up?
 
 ```
-## ProjectName
+## Reference Name
 
-What it does well: [one sentence]
-Maps to: [decision name or section in spec.md]
+What it contributes: [one sentence]
+Maps to: [decision name or section in the spec]
 ```
 
 Do not write:
@@ -100,13 +104,13 @@ Do not write:
 
 ## Section Headers
 
-Headers should name the thing, not label it.
+Headers should name the thing, not just label a bucket.
 
 Bad: `## Storage`
-Good: `## Storage: SQLite owns state, filesystem owns content`
+Good: `## Storage: PostgreSQL owns state, object storage owns artifacts`
 
-Bad: `## Dreaming`
-Good: `## Dreaming: four-phase consolidation triggered by session gate`
+Bad: `## Retry`
+Good: `## Retry policy: lease expiry triggers one reclaim path`
 
 A header that requires reading the section to understand what it covers needs rewording.
 
