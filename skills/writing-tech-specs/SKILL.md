@@ -1,6 +1,6 @@
 ---
 name: writing-tech-specs
-description: Use when writing or revising a technical plan, architecture spec, implementation plan, workflow plan, migration plan, rollout plan, interface contract, schema, state machine, or implementation spec for engineers or the next coding agent.
+description: Use when writing or revising a technical plan, implementation plan, workflow plan, process flow plan, migration plan, rollout plan, cutover plan, RFC, architecture spec, interface contract, schema, state machine, or implementation spec for engineers or the next coding agent.
 ---
 
 # Writing Technical Specs And Plans
@@ -11,9 +11,25 @@ Write specs and plans that let an implementer start work without guessing.
 
 This skill is guidance, not a repository-local file policy. Follow the current project's canonical docs, filenames, and section layout when they already work. Introduce new structure only when the existing structure is missing, misleading, or explicitly in scope to change.
 
+Generalized does not mean structure-free. When a project does not already have a good canonical shape, this skill still expects a standard package, standard section discipline, and explicit review gates so the spec normalizes the request into a buildable design.
+
+## Truthfulness and Failure Semantics
+
+Be factual. Do not add user-pleasing filler or write a smoother design than the real constraints support.
+
+If a requested requirement is inconsistent, unsafe, underspecified, or technically wrong:
+- say so directly
+- mark the broken assumption, boundary, or risk
+- ask for the missing decision or change the design explicitly
+- do not paper over the problem with vague compatibility language
+
+Do not add fallback or error handling by reflex.
+If invalid input, a missing dependency, a broken precondition, or a contract violation should stop execution, the spec should say so and define the error outcome.
+Only add retry, degradation, skip, best-effort, or partial-success behavior when that behavior is an actual requirement. When such behavior exists, define the trigger, visibility, preserved invariants, and operator-facing outcome explicitly.
+
 ## Hard Language Rule
 
-Do not use contrastive slogans such as `不是X，而是Y` or `not X, but Y`.
+In newly written or substantively edited text, do not use contrastive slogans such as `不是X，而是Y` or `not X, but Y`.
 
 Bad:
 - `重点不是兼容性，而是确定性。`
@@ -24,13 +40,14 @@ Good:
 - `This plan optimizes for reliability. Performance work is out of scope for this revision.`
 
 State the decision directly. Do not manufacture rhetorical reversal for emphasis.
+Do not widen an incremental revision just to rewrite untouched canonical text for this rule alone.
 
 ## When to Use
 
 Use this skill when the user wants to:
 
 - write an implementation plan
-- write a workflow or process plan for a technical change
+- write a workflow plan or process flow plan for a technical change
 - write a migration, rollout, or cutover plan
 - write or revise an architecture doc or RFC
 - define interfaces, schemas, state machines, or storage rules
@@ -81,7 +98,30 @@ Incremental update means:
 - change only the parts that are actually wrong, stale, or incomplete
 - update downstream references in the same pass when a changed term, contract, or flow appears elsewhere
 
+Precedence rule for legacy canonical specs:
+- if the existing canonical spec set predates this skill's default package or section layout, treat the legacy layout as authoritative for this update
+- do not force an old canonical spec set into the default `spec.md` package or section order just to match this skill
+- migrate to the default package or section layout only when the current file/package structure is itself wrong, misleading, or explicitly in scope for the revision
+
+Incremental update is not limited to renaming. It may include:
+- changing responsibilities between layers or components
+- changing data structures or schema contracts
+- changing flow order or runtime behavior
+- replacing outdated design rules with new ones
+
+But it must stay scoped:
+- modify the affected design area, not the whole system by reflex
+- do not invent a parallel terminology set unless the old one is being explicitly replaced in the canonical docs
+- do not paste conversation terms directly into the spec without reconciling them against the original design
+
 If current runtime behavior still follows the old path while the spec describes the target behavior, mark that boundary explicitly. Do not present target-state contracts as if they are already runnable.
+
+When a changed design point has downstream references, audit and update them together:
+- README links and architecture entry points
+- integration docs
+- examples and command snippets
+- schema names, file names, and object names
+- neighboring spec sections that still describe the old behavior
 
 ## Output Guidance
 
@@ -91,15 +131,17 @@ Prefer the smallest clear document set:
 - at most one execution tracker, if tracking is part of the requested output
 - at most one revision log, if the repo keeps one
 
+If no canonical package exists, use the default package and section discipline from `rules/output-package.md` and `rules/required-sections.md`.
 Do not force a filename pattern when the project already has a good one.
 
 ## Rules
 
 Detailed rules are in the `rules/` directory:
 
-- [Output package guidance](rules/output-package.md) — how to choose file/package shape without forcing local conventions
-- [Default section set](rules/required-sections.md) — what a buildable main spec usually needs, and when sections are conditional
+- [Output package guidance](rules/output-package.md) — the default package shape, split triggers, and how to adapt it without forcing local conventions
+- [Default section set](rules/required-sections.md) — the default section order, conditional sections, and what a buildable main spec usually needs
 - [Diagram rules](rules/diagram-rules.md) — when to draw ASCII, when not to
+- [Filesystem layout rules](rules/filesystem-layout-rules.md) — how to document repo trees, ownership boundaries, and run-scoped output layouts
 - [Contract rules](rules/contract-rules.md) — interface, schema, state machine, and storage semantics format
 - [Acceptance rules](rules/acceptance-rules.md) — how to write checkable completion criteria
 - [Style rules](rules/style-rules.md) — what to exclude, how to keep prose direct, and how to avoid rhetorical filler

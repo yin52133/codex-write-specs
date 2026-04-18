@@ -49,6 +49,34 @@ Rules:
 - every return value must be concrete
 - optional parameters must be marked optional
 
+## Failure Semantics
+
+Default to explicit failure for:
+- invalid input
+- missing required dependencies or files
+- broken preconditions
+- contract violations
+- impossible or corrupted state
+
+Do not quietly convert these cases into success, empty output, or silent skip.
+
+Bad:
+- "if the config file is missing, continue with defaults and return success"
+- "if one required shard is missing, skip it and finish normally"
+
+Good:
+- "missing config aborts with `CONFIG_MISSING`"
+- "missing required shard marks the run failed and emits `SHARD_MISSING`"
+
+If the system really does support retry, degradation, skip, best-effort, or partial success, the contract must define all of the following:
+- the trigger for entering that mode
+- whether the final status is success, partial success, or failure
+- what work was intentionally not performed
+- what signal reaches the user or operator
+- what invariants still hold
+
+If those fields are missing, the fallback semantics are underspecified and should not be treated as a valid design.
+
 ## State Machine Format
 
 When an object has defined transitions, write the state machine explicitly.

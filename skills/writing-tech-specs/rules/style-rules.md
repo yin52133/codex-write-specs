@@ -2,8 +2,10 @@
 
 ## Hard Language Rule
 
+Apply this rule to newly written or substantively edited text.
 Do not use `不是X，而是Y` or `not X, but Y` constructions.
 Write the decision directly.
+Do not widen an incremental revision solely to rewrite untouched canonical text for this rule.
 
 Bad:
 > 重点不是灵活性，而是可预测性。
@@ -21,6 +23,18 @@ Bad:
 Good:
 > The audit log stays append-only. Rationale: simpler recovery and lower partial-write risk.
 
+## Truthfulness
+
+Do not write to placate the reader.
+If a requirement is broken, contradictory, unsafe, or underspecified, state that directly and explain the constraint.
+Do not pretend a design is compatible, safe, or complete when the spec itself shows otherwise.
+
+Bad:
+> To preserve compatibility, the pipeline may continue even if required input is missing.
+
+Good:
+> Missing required input aborts the run with `INPUT_MISSING`. A continue-on-missing mode is not part of this design.
+
 ## Naming
 
 Prefer names that reveal function immediately.
@@ -37,6 +51,7 @@ Do not include:
 - rejected alternatives unless they are still active risks
 - paragraphs explaining why something was considered when it was not chosen
 - defensive language about originality, attribution, or intent
+- reassurance or praise aimed at making a weak requirement sound acceptable
 - reference entries that do not map to a specific decision
 - filler sections with a heading but no substance
 - motivation paragraphs before the problem statement
@@ -85,6 +100,9 @@ Bad:
 - rewriting the whole spec package because one layer changed
 - creating a new parallel terminology set beside the old one
 - changing a design term in one section but leaving the old term in links, examples, or neighboring specs
+- calling a full redesign "incremental" after discarding the old structure
+
+If a design change affects one concept with many references, the scope is still incremental if the concept boundary is local and every impacted reference is updated in the same pass.
 
 ## References Format
 

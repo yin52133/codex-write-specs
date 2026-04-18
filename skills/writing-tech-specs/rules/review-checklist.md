@@ -10,6 +10,20 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 - [ ] Revision history lives in the repo's existing canonical location, if such a location exists
 - [ ] No duplicate plan/spec/status documents restate the same content
 
+## Section Discipline
+
+- [ ] The main entry document follows the repo's canonical section order, or the default section set when no canonical order exists
+- [ ] Problem, scope, decisions, acceptance, and phases/rollout steps are all present in the main document or explicit equivalents
+- [ ] Boundaries, ownership, flows, and contracts appear whenever the change materially depends on them
+
+## Architecture and Layout
+
+- [ ] A system-boundary or architecture diagram exists when boundaries are new, changed, ambiguous, or materially important to implementation
+- [ ] Existing canonical diagrams were reused or updated in place when still correct; equivalent diagrams were not redrawn in every parallel or iterative document
+- [ ] The architecture diagram shows entrypoints, reads/writes, outputs, and unchanged leaves when those boundaries matter
+- [ ] A filesystem layout contract exists when the change introduces new directories, non-trivial output bundles, or package boundaries
+- [ ] The layout contract uses a stable root declaration plus a tree or prefix layout and ownership rules
+
 ## Contracts
 
 - [ ] Every changed runtime entry has defined inputs, outputs, and error behavior
@@ -19,6 +33,8 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 - [ ] Ownership or source of truth is declared when multiple layers interact
 - [ ] Deletion or retention model is declared when data removal, hiding, or replay blocking matters
 - [ ] Cross-system write order is explicit when multiple layers are touched
+- [ ] Invalid input, missing dependencies, broken preconditions, and contract violations do not silently report success or quietly skip required work
+- [ ] Any retry, degradation, skip, or partial-success path is intentional and has explicit trigger, status, visibility, and invariant rules
 
 ## Flows
 
@@ -49,13 +65,15 @@ Apply this section only when the task revises an existing canonical design.
 - [ ] Every impacted link, example, and neighboring reference was updated in the same pass
 - [ ] Current runtime behavior was checked against the revised spec when relevant
 - [ ] Every spec-versus-runtime mismatch was either resolved or marked explicitly
+- [ ] Untouched still-correct canonical text was not rewritten solely to satisfy a style preference
 
 ## Cleanliness
 
 - [ ] No section exists only to explain why something was considered and rejected
 - [ ] No reference entry is defensive or self-justifying
 - [ ] No filler header exists without substance
-- [ ] No `不是X，而是Y` / `not X, but Y` phrasing appears
+- [ ] No placating language makes a broken, unsafe, or underspecified requirement sound acceptable
+- [ ] No newly written or substantively edited text uses `不是X，而是Y` / `not X, but Y` phrasing
 - [ ] Conclusions come before reasoning in each paragraph
 - [ ] No decision is repeated across adjacent prose, bullets, and phases without net-new information
 - [ ] No section paraphrases the user request or previous section as filler

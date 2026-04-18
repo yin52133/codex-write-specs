@@ -7,6 +7,7 @@ ASCII diagrams are required when flow or structure matters.
 Use ASCII for:
 - startup or initialization sequence
 - call order between modules or services
+- system boundary or architecture overview
 - layer ordering
 - state transitions
 - cross-system write order
@@ -27,6 +28,7 @@ Pick the type that matches the structure you are describing.
 
 | Type | Use when | Example subjects |
 |------|----------|-----------------|
+| System boundary / architecture | The reader needs to see caller, entrypoint, reads/writes, outputs, and untouched leaves | tool wrapper, batch pipeline, service boundary |
 | Sequence / call order | Modules call each other in a defined order | startup load, request handling, write pipeline |
 | State machine | An object or field has defined transitions with triggers | job lifecycle, document status, deployment state |
 | Layer diagram | Components stack vertically with clear dependency direction | storage layers, processing pipeline |
@@ -34,6 +36,20 @@ Pick the type that matches the structure you are describing.
 | Data flow | Data transforms as it moves through the system | input → parse → validate → store |
 
 If two types fit, prefer sequence or state machine. They force explicit order and triggers.
+
+## Reuse Before Redraw
+
+Before drawing a new boundary or architecture diagram, check whether the repository already has a canonical diagram for the same structure.
+
+Good:
+- reuse the existing diagram when it is still correct
+- update the existing canonical diagram in place when the boundary changed materially
+- draw a new diagram only when the current document introduces a genuinely different structure or audience need
+
+Bad:
+- redrawing the same architecture in every rollout, cutover, tracker, or iteration note
+- copying an older diagram and letting the copies drift
+- replacing a still-correct canonical diagram just because a nearby paragraph changed
 
 ## Precision Level
 
@@ -70,6 +86,51 @@ returns { job_id, status: "queued" }
 ```
 
 If you draw a full diagram, the failure branch is required. If there is no meaningful failure branch, say so explicitly.
+
+## Boundary / Architecture Diagram Pattern
+
+Use a boundary or architecture diagram when the main question is "what touches what" rather than "what line executes next".
+Draw or update one when the boundary is new, changed, ambiguous, or otherwise material to implementation.
+If the boundary is already well covered by an existing canonical diagram and this revision does not change it, reference that diagram instead of redrawing it.
+
+A good boundary diagram usually shows:
+- the caller or operator
+- the primary entrypoint
+- config, datasets, or upstream systems that are read
+- internal module families when they matter
+- outputs, reports, or downstream systems that are written or served
+- leaves that stay unchanged, either in the diagram or as a short list under it
+
+Example:
+
+```text
+User / Scheduler
+  └── calls ──► tools/example/main.py
+                  ├── reads ──► config/*.json
+                  ├── reads ──► source snapshot / raw files
+                  ├── calls ──► src/*
+                  ├── writes ──► output/<run_id>/
+                  └── serves ──► dashboard/app.py
+
+Leaves unchanged:
+- core/
+- signals/
+- unrelated tools
+```
+
+Do not use the architecture diagram to hide the runtime flow.
+If call order matters, add a separate runtime flow diagram.
+Do not add a boundary diagram to a plan-only revision just because multiple systems happen to exist.
+
+## Runtime Flow Pattern
+
+For pipelines, wrappers, and batch tools, the most reusable pattern is:
+- one main success-path flow
+- one failure flow if behavior differs materially from success
+- optional sub-flow for report generation, checkpointing, or other major branch
+
+Do not force every error branch into the architecture diagram.
+Keep boundary diagrams for structure and runtime diagrams for order.
 
 ## Requirements
 

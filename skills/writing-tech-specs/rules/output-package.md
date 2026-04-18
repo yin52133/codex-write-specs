@@ -1,15 +1,23 @@
 # Output Package Guidance
 
 Default to the smallest document set that can carry the change clearly.
+Generalized does not mean structure-free.
 
 ## Start From Existing Conventions
 
 If the repository already has a canonical place for specs, plans, change logs, or task tracking, keep it.
 Do not invent a new package shape just because this skill shows a possible pattern.
 
-If no convention exists, prefer:
-- one main document for the change
-- optional sidecars only when they add distinct information
+## Default Package When No Canonical Shape Exists
+
+If no convention exists, start with this default package:
+
+- `spec.md` — main document: problem, scope, flows, contracts, acceptance, phases
+- `changes.md` — revision log only, when revision history is part of the deliverable and the repo has no existing canonical location
+- `references.md` — references and design-decision mappings only, when external references are requested or materially used
+
+For plan-first work, keep one canonical `spec.md` unless a separate file is genuinely needed for audience or size.
+Do not create both `plan.md` and `spec.md` if they restate the same content.
 
 ## Common Package Shapes
 
@@ -24,15 +32,27 @@ Large systems:
 - one canonical entry document
 - topic files grouped by domain or phase when the main document becomes hard to scan
 
+## Optional Contract Files
+
+Add a companion contract file when a section in the main document becomes too large to scan in one pass.
+
+Common examples:
+- `cli-contract.md`
+- `api-contract.md`
+- `interface-contracts.md`
+- `schema.md`
+- `filesystem-layout.md`
+- `state-machine.md`
+- `rollout.md`
+- `host-integration.md`
+
+Use `filesystem-layout.md` when the change creates or reorganizes a tool-local subtree, output bundle, or ownership boundary between code, config, docs, tests, and generated artifacts.
+
 ## Useful Companion Files
 
 Use companion files only when they prevent clutter or ambiguity.
 
 Common examples:
-- `interface-contracts.md`
-- `schema.md`
-- `state-machine.md`
-- `rollout.md`
 - `references.md`
 - the repository's existing revision-log file, when one already exists
 - a task or checklist file only when execution tracking is part of the requested deliverable
@@ -55,5 +75,21 @@ Split content into a companion file when:
 - one section becomes hard to scan in a normal review pass
 - a contract needs tables or examples that would bury the main flow
 - rollout or migration steps are detailed enough to distract from the core design
+- one section requires sustained scrolling just to read it end to end
 
 Do not split just to create the appearance of structure.
+
+## Numbered Files for Large Systems
+
+For systems with many independent subsystems, number topic files by domain or phase under one canonical entry point.
+
+Good:
+- `01-overview.md`
+- `02-storage.md`
+- `03-runtime-flows.md`
+- `04-cutover.md`
+
+Bad:
+- one top-level file per minor decision
+- `spec.md` plus `migration-plan.md` that repeats the same plan
+- `spec.md` plus `workflow.md` that mirrors the same execution steps

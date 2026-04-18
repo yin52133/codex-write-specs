@@ -1,6 +1,7 @@
 # Default Sections for a Main Technical Spec
 
-Use this as the default order for a main technical spec. Adapt it to the project's existing canonical structure when that structure is already working.
+When you are using the default main-spec package, keep the following sections in this order.
+When the project already has a working canonical structure, preserve the equivalent section set in place instead of inventing a second parallel layout.
 
 Implementation plans that define a concrete system change can use the same section set.
 
@@ -10,7 +11,7 @@ For plan-first documents that coordinate an existing system rather than redefine
 - always keep `Problem and Goal`, `Scope and Non-Goals`, `Core Decisions`, `Failure Cases and Acceptance`, and `Implementation Phases or Rollout Steps`
 - include boundaries, ownership, flows, and contracts only when the plan changes them or relies on them materially
 
-When editing an existing canonical spec set, update the existing files in place unless there is a concrete reason the file/package structure itself is wrong.
+When editing an existing canonical spec set, update the existing files in place unless there is a concrete reason the file/package structure itself is wrong. Do not create a second parallel spec set just to describe a revision.
 
 ---
 
@@ -44,6 +45,7 @@ Out of scope:
 ```
 
 Every excluded item should be named explicitly.
+Do not write "future work may include". Name the thing or leave it out.
 
 ---
 
@@ -51,7 +53,9 @@ Every excluded item should be named explicitly.
 
 Who calls this system. What this system calls. What it does not own.
 
-Use an ASCII diagram when multiple systems or layers interact.
+Use an ASCII diagram when boundaries are new, changed, ambiguous, or otherwise materially important to implementation.
+If an existing canonical boundary or architecture diagram already covers the unchanged structure, reference it or update it in place instead of redrawing the same picture in every parallel or iterative document.
+Do not add a filler boundary diagram to a workflow, migration, rollout, or cutover plan that only sequences already-understood systems.
 
 ```
 Client
@@ -65,7 +69,7 @@ Client
 
 ## 4. Ownership or Source of Truth
 
-Use this when more than one system or storage layer is involved.
+Required when more than one system or storage layer is involved.
 
 Show which layer owns which facts, and which layers are derived or disposable.
 
@@ -90,6 +94,7 @@ Format per decision:
 - **Reversal condition:** what would make this wrong
 
 Do not turn this section into a design diary.
+Do not include rejected alternatives unless they are still active risks.
 
 ---
 
@@ -115,6 +120,11 @@ See [contract-rules.md](contract-rules.md) for required format.
 
 Include this section when the change introduces or modifies an interface, schema, state machine, ownership rule, or write behavior.
 Do not manufacture contract text for unchanged surfaces.
+Every changed persistent data object must have a minimum field table.
+Every changed command, API, or runtime entry must define inputs, success output, and named error behavior.
+
+If the change introduces new package boundaries, tool-local directories, or non-trivial output trees, add a `Filesystem Layout` subsection here or use a companion `filesystem-layout.md`.
+See [filesystem-layout-rules.md](filesystem-layout-rules.md) for the required root declaration, tree or prefix layout, and ownership format.
 
 ---
 
@@ -146,22 +156,29 @@ Phase 2: retry and recovery flow
 ```
 
 "Done when" must describe observable behavior, not "code is written".
+If two phases say the same thing with different wording, merge them.
+If a phase entry re-explains the architecture instead of describing what lands in that phase, rewrite it.
 
 ---
 
 ## Incremental Revision Guidance
 
-Apply this only when revising an existing canonical design.
+Apply this only when revising an existing canonical design. This is conditional guidance, not a universal required section for every new `spec.md`.
 
 When the task is to update an existing design:
 1. Identify which parts remain correct.
 2. Preserve that structure and wording where it still matches reality.
-3. Replace the wrong part in place.
+3. Replace the wrong part in place:
+   - names
+   - responsibilities
+   - contracts
+   - flow order
+   - storage relationships
 4. Search for all impacted references and update them in the same pass.
 
 Minimum impacted-reference sweep:
 - canonical spec files in the same package
-- docs entry links
+- README / docs entry links
 - integration docs
 - examples and command snippets
 - schema, object, event, and file names reused elsewhere
