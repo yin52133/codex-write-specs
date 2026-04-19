@@ -69,6 +69,20 @@ Bad patterns:
 - two status trackers that disagree about progress
 - a top-level file per minor decision
 
+## Spec and Execution Tracker Relationship
+
+When a project uses both a canonical spec and an execution tracker (checklist, task list, or equivalent), the relationship is strictly one-way:
+
+- the spec is the source of truth for design; the tracker reflects implementation status only
+- spec changes first; tracker reflects consequences in the same pass
+- a tracker item never drives a spec change; only the reverse is valid
+
+When a spec change affects an area that is not yet implemented, mark the affected tracker item with a `spec_delta` flag (or equivalent signal in the tracker's format) to indicate that the spec and the implementation are temporarily out of sync. The notes for that item must describe what changed and what the implementation needs to do to catch up.
+
+Clear `spec_delta` when the implementation lands and resolves the delta. `spec_delta` does not block other tracker items; it is a signal for implementers and reviewers only.
+
+When updating a spec, always audit the tracker in the same pass and update or flag every item touched by the spec change.
+
 ## Split Triggers
 
 Split content into a companion file when:

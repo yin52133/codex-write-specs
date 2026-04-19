@@ -53,6 +53,7 @@ Use this skill when the user wants to:
 - define interfaces, schemas, state machines, or storage rules
 - turn requirements into a buildable implementation spec
 - update an existing technical spec without rewriting it blindly
+- apply a spec change and propagate it to the execution tracker (checklist, task list, or equivalent)
 
 Do not use this for:
 
