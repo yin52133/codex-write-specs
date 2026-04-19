@@ -37,6 +37,18 @@ The `rules/` directory covers:
 | `style-rules.md` | direct prose, anti-repetition rules, wording constraints, and truthfulness rules |
 | `review-checklist.md` | final handoff gate |
 
+## Process design
+
+This skill treats spec work as build design, not narration.
+
+- implementation plans can use the full spec structure
+- workflow, migration, rollout, and cutover plans keep the same rigor, but only include sections that materially apply
+- when a repository already has canonical docs, update them in place instead of cloning the same content into a parallel plan
+- diagrams are conditional; draw them when order, branching, ownership, or boundaries would otherwise be ambiguous
+- incremental updates must propagate downstream references in the same pass
+- if a spec revision creates or changes pending implementation work in a canonically tracked area, sync the corresponding tracker item and point it to the affected spec section
+- if the spec is only catching up to already-shipped behavior, do not create checklist churn just to mirror the prose
+
 ## Install in Codex
 
 Paste this into Codex:
@@ -61,6 +73,37 @@ Requirements:
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
 ```
+
+## Repository layout
+
+The repo is intentionally small:
+
+```text
+.
+├── README.md
+├── LICENSE
+├── scripts/
+│   └── validate_writing_tech_specs.py
+├── skills/
+│   └── writing-tech-specs/
+│       ├── SKILL.md
+│       └── rules/
+│           ├── output-package.md
+│           ├── required-sections.md
+│           ├── diagram-rules.md
+│           ├── filesystem-layout-rules.md
+│           ├── contract-rules.md
+│           ├── acceptance-rules.md
+│           ├── style-rules.md
+│           └── review-checklist.md
+└── tests/
+    └── test_validate_writing_tech_specs.py
+```
+
+- `skills/writing-tech-specs/SKILL.md` is the entry point and routing surface
+- `skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
+- `scripts/validate_writing_tech_specs.py` validates the repo, candidate specs, and pre-send leakage checks
+- `tests/test_validate_writing_tech_specs.py` covers the validator behavior
 
 ## Local validation
 
@@ -139,6 +182,18 @@ Exit behavior:
 | `style-rules.md` | 直接表达、反重复、禁用措辞，以及“不要讨好式兜底”的写法约束 |
 | `review-checklist.md` | 最终交付前的硬检查 |
 
+## 流程设计
+
+这个 skill 把写 spec 当成“可施工设计”，不是“叙述性文档”。
+
+- implementation plan 可以使用完整 spec 结构
+- workflow、migration、rollout、cutover 也遵守同样的严谨度，但只保留真正适用的章节
+- 如果仓库已经有 canonical 文档，就应在原位增量更新，而不是平行再写一份 plan
+- 图是条件性的；只有顺序、分支、所有权或边界否则会变得含糊时才画
+- 增量修订时，要在同一轮把下游引用一起更新掉
+- 如果 spec 修订新增了或改变了某个仍待实现的工作，并且该工作流本来就在 canonical tracker 里追踪，就要同步更新对应 tracker item，并标到具体 spec section
+- 如果只是 spec 在追平已经上线的行为，不要为了对齐 prose 强行制造 checklist 噪音
+
 ## 在 Codex 里安装
 
 把下面这段直接贴给 Codex：
@@ -163,6 +218,37 @@ Exit behavior:
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
 ```
+
+## 目录结构
+
+这个仓库刻意保持很小：
+
+```text
+.
+├── README.md
+├── LICENSE
+├── scripts/
+│   └── validate_writing_tech_specs.py
+├── skills/
+│   └── writing-tech-specs/
+│       ├── SKILL.md
+│       └── rules/
+│           ├── output-package.md
+│           ├── required-sections.md
+│           ├── diagram-rules.md
+│           ├── filesystem-layout-rules.md
+│           ├── contract-rules.md
+│           ├── acceptance-rules.md
+│           ├── style-rules.md
+│           └── review-checklist.md
+└── tests/
+    └── test_validate_writing_tech_specs.py
+```
+
+- `skills/writing-tech-specs/SKILL.md` 是入口和触发面
+- `skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
+- `scripts/validate_writing_tech_specs.py` 负责仓库自检、spec 校验和发送前泄露门禁
+- `tests/test_validate_writing_tech_specs.py` 覆盖校验器行为
 
 ## 本地校验
 
