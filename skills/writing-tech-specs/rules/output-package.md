@@ -55,7 +55,7 @@ Use companion files only when they prevent clutter or ambiguity.
 Common examples:
 - `references.md`
 - the repository's existing revision-log file, when one already exists
-- a task or checklist file only when execution tracking is part of the requested deliverable
+- the repository's canonical task or checklist file, when the same workstream is execution-tracked there or execution tracking is explicitly part of the requested deliverable
 
 ## One Source Per Purpose
 
@@ -74,14 +74,17 @@ Bad patterns:
 When a project uses both a canonical spec and an execution tracker (checklist, task list, or equivalent), the relationship is strictly one-way:
 
 - the spec is the source of truth for design; the tracker reflects implementation status only
-- spec changes first; tracker reflects consequences in the same pass
+- spec changes first; tracker reflects consequences in the same pass only when the revision creates or changes pending implementation work
 - a tracker item never drives a spec change; only the reverse is valid
+- any tracker item left open by a spec revision points to the specific spec section, heading, or anchor it implements
 
-When a spec change affects an area that is not yet implemented, mark the affected tracker item with a `spec_delta` flag (or equivalent signal in the tracker's format) to indicate that the spec and the implementation are temporarily out of sync. The notes for that item must describe what changed and what the implementation needs to do to catch up.
+When a spec revision creates or changes implementation work that is not yet complete, update the affected tracker item in the same pass. Mark that item with a `spec_delta` flag (or equivalent signal in the tracker's format) when the spec and the implementation are temporarily out of sync. The notes for that item must identify the changed spec section and what the implementation still needs to do to catch up.
 
 Clear `spec_delta` when the implementation lands and resolves the delta. `spec_delta` does not block other tracker items; it is a signal for implementers and reviewers only.
 
-When updating a spec, always audit the tracker in the same pass and update or flag every item touched by the spec change.
+If a spec update only documents behavior that is already implemented, do not create or widen tracker items just to mirror the edited prose.
+
+Do not create a new execution tracker solely because a spec changed. Reuse the repository's canonical tracker when one exists.
 
 ## Split Triggers
 

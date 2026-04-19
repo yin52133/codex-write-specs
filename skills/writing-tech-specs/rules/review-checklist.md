@@ -65,6 +65,9 @@ Apply this section only when the task revises an existing canonical design.
 - [ ] Every impacted link, example, and neighboring reference was updated in the same pass
 - [ ] Current runtime behavior was checked against the revised spec when relevant
 - [ ] Every spec-versus-runtime mismatch was either resolved or marked explicitly
+- [ ] If the revision creates or changes pending implementation work in a canonically tracked area, the corresponding tracker item was updated in the same pass
+- [ ] Any open spec-to-implementation delta is marked on that tracker item with `spec_delta` (or equivalent) plus the affected spec section
+- [ ] No tracker item was added or expanded solely because the spec text was updated to match already-implemented behavior
 - [ ] Untouched still-correct canonical text was not rewritten solely to satisfy a style preference
 
 ## Cleanliness

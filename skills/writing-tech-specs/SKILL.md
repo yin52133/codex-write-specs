@@ -53,7 +53,7 @@ Use this skill when the user wants to:
 - define interfaces, schemas, state machines, or storage rules
 - turn requirements into a buildable implementation spec
 - update an existing technical spec without rewriting it blindly
-- apply a spec change and propagate it to the execution tracker (checklist, task list, or equivalent)
+- apply a spec change that creates or changes pending implementation work and propagate that delta to the execution tracker (checklist, task list, or equivalent)
 
 Do not use this for:
 
@@ -129,7 +129,7 @@ When a changed design point has downstream references, audit and update them tog
 Prefer the smallest clear document set:
 - one canonical entry document for the change
 - optional companion files only when they carry distinct content
-- at most one execution tracker, if tracking is part of the requested output
+- at most one canonical execution tracker, if the repo uses one for the same workstream or tracking is part of the requested output
 - at most one revision log, if the repo keeps one
 
 If no canonical package exists, use the default package and section discipline from `rules/output-package.md` and `rules/required-sections.md`.
