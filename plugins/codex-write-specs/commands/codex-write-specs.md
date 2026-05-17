@@ -10,7 +10,7 @@ Open the Codex Write Specs command surface for writing or revising detailed, HTM
 
 ## Workflow
 
-1. Use the `codex-write-specs:writing-tech-specs` skill.
+1. Use the `$codex-write-specs:writing-tech-specs` skill.
 2. Produce or update an HTML-first design package by default.
 3. Prefer `design/index.html`, linked `design/modules/*.html`, and `design/checklist.json` for new packages.
 4. Configure Mermaid in the HTML so diagrams render directly.

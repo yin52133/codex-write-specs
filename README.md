@@ -115,6 +115,15 @@ Requirements:
 
 ## Usage examples
 
+Explicit skill invocation:
+
+```text
+$codex-write-specs:writing-tech-specs write an HTML implementation spec for a retry-safe job processor
+$codex-write-specs:writing-tech-specs update the existing storage spec for the new ownership model
+```
+
+Slash command entry points:
+
 ```text
 /writing-tech-specs write an HTML implementation spec for a retry-safe job processor
 /writing-tech-specs write an HTML RFC for a lease-based retry handoff with Mermaid diagrams
@@ -172,7 +181,7 @@ The repo is intentionally small:
 - `plugins/codex-write-specs/.codex-plugin/plugin.json` declares the plugin package, `Interactive` capability, skill path, and command path
 - `plugins/codex-write-specs/commands/writing-tech-specs.md` provides the primary `/writing-tech-specs` slash command
 - `plugins/codex-write-specs/commands/codex-write-specs.md` provides the `/codex-write-specs` plugin-name alias
-- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface
+- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface, invoked explicitly as `$codex-write-specs:writing-tech-specs`
 - `plugins/codex-write-specs/skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
 - root `.codex-plugin` and `skills` are compatibility symlinks for legacy paths
 - `scripts/validate_writing_tech_specs.py` validates the repo, candidate specs, and pre-send leakage checks
@@ -335,6 +344,15 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 
 ## 使用示例
 
+显式调用 skill：
+
+```text
+$codex-write-specs:writing-tech-specs write an HTML implementation spec for a retry-safe job processor
+$codex-write-specs:writing-tech-specs update the existing storage spec for the new ownership model
+```
+
+Slash command 入口：
+
 ```text
 /writing-tech-specs write an HTML implementation spec for a retry-safe job processor
 /writing-tech-specs write an HTML RFC for a lease-based retry handoff with Mermaid diagrams
@@ -392,7 +410,7 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 - `plugins/codex-write-specs/.codex-plugin/plugin.json` 声明 plugin package、`Interactive` 能力、skill 路径和 command 路径
 - `plugins/codex-write-specs/commands/writing-tech-specs.md` 提供主要的 `/writing-tech-specs` slash command
 - `plugins/codex-write-specs/commands/codex-write-specs.md` 提供 `/codex-write-specs` plugin 名别名
-- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面
+- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面，显式调用方式是 `$codex-write-specs:writing-tech-specs`
 - `plugins/codex-write-specs/skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
 - 根目录 `.codex-plugin` 和 `skills` 是兼容 legacy 路径的 symlink
 - `scripts/validate_writing_tech_specs.py` 负责仓库自检、spec 校验和发送前泄露门禁

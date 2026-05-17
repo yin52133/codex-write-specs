@@ -20,6 +20,12 @@ Headless local verification should show this skill in a new prompt input:
 codex-write-specs:writing-tech-specs
 ```
 
+In Codex chat, invoke the skill explicitly with `$`:
+
+```text
+$codex-write-specs:writing-tech-specs write an HTML implementation spec for this feature
+```
+
 The plugin ships two slash command entries. `/writing-tech-specs` is the primary command; `/codex-write-specs` is a discoverable plugin-name alias.
 
 ```text
@@ -64,7 +70,7 @@ For published usage, prefer the GitHub command with `--ref main`.
 
 ## Verify
 
-Start a new Codex session after install. The plugin should expose the `writing-tech-specs` skill and show `/writing-tech-specs` plus `/codex-write-specs` in slash command discovery.
+Start a new Codex session after install. The plugin should expose the `$codex-write-specs:writing-tech-specs` skill and show `/writing-tech-specs` plus `/codex-write-specs` in slash command discovery.
 
 Headless verification should show the installed cache version in prompt input:
 

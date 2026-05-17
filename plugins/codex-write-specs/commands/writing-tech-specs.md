@@ -10,7 +10,7 @@ Write or revise an HTML-first technical design package, implementation plan, mig
 
 ## Workflow
 
-1. Use the `codex-write-specs:writing-tech-specs` skill.
+1. Use the `$codex-write-specs:writing-tech-specs` skill.
 2. Prefer the repository's existing canonical docs when updating an existing design.
 3. For new design packages, default to:
 
