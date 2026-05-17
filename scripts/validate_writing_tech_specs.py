@@ -308,6 +308,8 @@ def repo_check(root: Path) -> list[Issue]:
         entries = marketplace.get("plugins")
         if not isinstance(entries, list) or not entries:
             add_issue(issues, "ERROR", marketplace_path, "marketplace manifest must contain at least one plugin entry")
+        if marketplace.get("name") != "yin52133-codex-write-specs":
+            add_issue(issues, "ERROR", marketplace_path, "marketplace manifest name must be yin52133-codex-write-specs")
         elif not any(
             isinstance(entry, dict)
             and entry.get("name") == "codex-write-specs"

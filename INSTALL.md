@@ -27,16 +27,27 @@ The plugin also ships a slash command:
 ## Upgrade
 
 ```bash
-codex plugin marketplace upgrade codex-write-specs
+codex plugin marketplace upgrade yin52133-codex-write-specs
 ```
 
 ## Remove
 
 ```bash
-codex plugin marketplace remove codex-write-specs
+codex plugin marketplace remove yin52133-codex-write-specs
 ```
 
 This removes the marketplace registration. If the plugin was enabled in config, disable or uninstall `codex-write-specs` from Codex's plugin UI first.
+
+## Remove Older Broken Marketplace Name
+
+Older releases used `codex-write-specs` as both the marketplace name and plugin name. If uninstalling the plugin made it disappear from the plugin list, remove the old marketplace registration and add the current one:
+
+```bash
+codex plugin marketplace remove codex-write-specs
+codex plugin marketplace add yin52133/codex-write-specs --ref main
+```
+
+The current marketplace name is `yin52133-codex-write-specs`; the plugin name remains `codex-write-specs`.
 
 ## Local Development Install
 

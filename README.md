@@ -97,7 +97,7 @@ For local development of this repository:
 codex plugin marketplace add /home/ps/project/codex-write-specs
 ```
 
-This repository includes `.agents/plugins/marketplace.json`, which exposes the plugin package at `plugins/codex-write-specs/` and installs `codex-write-specs` by default.
+This repository includes `.agents/plugins/marketplace.json`, which exposes the plugin package at `plugins/codex-write-specs/`. The marketplace name is `yin52133-codex-write-specs`; the plugin name is `codex-write-specs`.
 
 See [INSTALL.md](INSTALL.md) for upgrade, remove, local development install, and verification commands.
 
@@ -314,7 +314,7 @@ codex plugin marketplace add https://github.com/yin52133/codex-write-specs
 codex plugin marketplace add /home/ps/project/codex-write-specs
 ```
 
-本仓库包含 `.agents/plugins/marketplace.json`，它会通过标准 marketplace 命令暴露 `plugins/codex-write-specs/` 下的 plugin package，并默认安装 `codex-write-specs`。
+本仓库包含 `.agents/plugins/marketplace.json`，它会通过标准 marketplace 命令暴露 `plugins/codex-write-specs/` 下的 plugin package。marketplace 名是 `yin52133-codex-write-specs`，plugin 名是 `codex-write-specs`。
 
 升级、移除、本地开发安装和验证命令见 [INSTALL.md](INSTALL.md)。
 

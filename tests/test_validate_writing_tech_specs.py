@@ -39,7 +39,7 @@ class RepoCheckTests(unittest.TestCase):
             (root / ".agents" / "plugins" / "marketplace.json").write_text(
                 json.dumps(
                     {
-                        "name": "codex-write-specs",
+                        "name": "yin52133-codex-write-specs",
                         "plugins": [
                             {
                                 "name": "codex-write-specs",
