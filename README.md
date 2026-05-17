@@ -4,7 +4,15 @@
 
 Language: [English](#english) | [中文](#chinese)
 
-A Codex skill for writing technical specs and plans that an engineer or the next agent can implement without guessing.
+A Codex plugin for writing HTML-first technical specs and plans that an engineer or the next agent can implement without guessing.
+
+Quick install:
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref main
+```
+
+Full install and troubleshooting guide: [INSTALL.md](INSTALL.md).
 
 ## What this skill emphasizes
 
@@ -12,8 +20,12 @@ A Codex skill for writing technical specs and plans that an engineer or the next
 - truthfulness over user-pleasing prose; if a requirement is broken, unsafe, or underspecified, say so directly
 - explicit failure semantics; do not invent silent success, silent skip, or best-effort fallback unless the design actually requires it
 - explicit boundaries, ownership, call order, and failure branches
-- boundary/architecture diagrams only when the boundary is new, changed, ambiguous, or materially important, and reuse/update existing canonical diagrams instead of redrawing them in every iteration
+- HTML-first design docs by default, with Markdown kept as a legacy fallback when the repo or reviewer requires it
+- indexed `index.html` entry docs plus submodule HTML pages for detailed design
+- Mermaid-backed UML diagrams for boundaries, flows, state machines, schemas, classes, rollout timelines, and other visual design needs
+- boundary/architecture diagrams when the boundary is new, changed, ambiguous, or materially important, and reuse/update existing canonical diagrams instead of redrawing them in every iteration
 - checkable contracts and observable acceptance criteria
+- JSON execution checklists when tracking is part of the deliverable
 - filesystem layout contracts with a stable root plus a tree or prefix layout, including outputs outside the repo such as mounted paths or S3 prefixes
 - incremental revision of existing canonical docs instead of blind rewrites
 - one strongest version of each point; no filler or paraphrase loops
@@ -22,15 +34,17 @@ A Codex skill for writing technical specs and plans that an engineer or the next
 
 ## Included guidance
 
-`SKILL.md` is the entry point.
+`.codex-plugin/plugin.json` is the plugin manifest. `SKILL.md` is the skill entry point.
 
 The `rules/` directory covers:
 
 | File | Covers |
 |------|--------|
 | `output-package.md` | how to choose doc/package shape without forcing local conventions |
+| `html-output-rules.md` | HTML-first package rules, Mermaid rendering setup, and JSON checklist format |
 | `required-sections.md` | default section set for a buildable main spec |
-| `diagram-rules.md` | when to use ASCII diagrams, when to reuse existing canonical diagrams, and how detailed they should be |
+| `diagram-rules.md` | when to draw diagrams, when to reuse existing canonical diagrams, and how detailed they should be |
+| `mermaid-uml-rules.md` | which Mermaid UML diagram type to use for each design scenario |
 | `filesystem-layout-rules.md` | how to document repo-local or external output layouts with a stable root and ownership rules |
 | `contract-rules.md` | interface, schema, state machine, storage semantics, and explicit failure behavior |
 | `acceptance-rules.md` | checkable completion criteria and zero-tolerance wording |
@@ -42,6 +56,9 @@ The `rules/` directory covers:
 This skill treats spec work as build design, not narration.
 
 - implementation plans can use the full spec structure
+- new design packages default to `design/index.html` plus detailed `design/modules/*.html` pages
+- Mermaid diagrams must render directly in HTML through a configured Mermaid runtime
+- execution checklists stay in structured JSON, normally `design/checklist.json`
 - workflow, migration, rollout, and cutover plans keep the same rigor, but only include sections that materially apply
 - when a repository already has canonical docs, update them in place instead of cloning the same content into a parallel plan
 - diagrams are conditional; draw them when order, branching, ownership, or boundaries would otherwise be ambiguous
@@ -51,7 +68,37 @@ This skill treats spec work as build design, not narration.
 
 ## Install in Codex
 
-Paste this into Codex:
+Use the Codex plugin marketplace command. Do not clone the repository into `~/plugins` or edit marketplace JSON by hand.
+
+Install from GitHub:
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref main
+```
+
+Use another branch, tag, or commit only when needed:
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref <branch-or-tag-or-commit>
+```
+
+Equivalent full URL form:
+
+```bash
+codex plugin marketplace add https://github.com/yin52133/codex-write-specs
+```
+
+For local development of this repository:
+
+```bash
+codex plugin marketplace add /home/ps/project/codex-write-specs
+```
+
+This repository includes `.agents/plugins/marketplace.json`, which exposes the root plugin at `.codex-plugin/plugin.json` and installs `codex-write-specs` by default.
+
+See [INSTALL.md](INSTALL.md) for upgrade, remove, local development install, and verification commands.
+
+Legacy skill-only install is a fallback for old Codex versions without `codex plugin marketplace`:
 
 ```text
 Install the `writing-tech-specs` skill from `https://github.com/yin52133/codex-write-specs`.
@@ -66,9 +113,9 @@ Requirements:
 ## Usage examples
 
 ```text
-/writing-tech-specs write an implementation plan for a retry-safe job processor
-/writing-tech-specs write an RFC for a lease-based retry handoff
-/writing-tech-specs write a migration plan from a polling workflow to event-driven processing
+/writing-tech-specs write an HTML implementation spec for a retry-safe job processor
+/writing-tech-specs write an HTML RFC for a lease-based retry handoff with Mermaid diagrams
+/writing-tech-specs write a migration plan from polling to event-driven processing with checklist.json
 /writing-tech-specs write a rollout plan for a schema change with canary checks
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
@@ -80,6 +127,12 @@ The repo is intentionally small:
 
 ```text
 .
+├── .agents/
+│   └── plugins/
+│       └── marketplace.json
+├── .codex-plugin/
+│   └── plugin.json
+├── INSTALL.md
 ├── README.md
 ├── LICENSE
 ├── scripts/
@@ -89,8 +142,10 @@ The repo is intentionally small:
 │       ├── SKILL.md
 │       └── rules/
 │           ├── output-package.md
+│           ├── html-output-rules.md
 │           ├── required-sections.md
 │           ├── diagram-rules.md
+│           ├── mermaid-uml-rules.md
 │           ├── filesystem-layout-rules.md
 │           ├── contract-rules.md
 │           ├── acceptance-rules.md
@@ -100,7 +155,9 @@ The repo is intentionally small:
     └── test_validate_writing_tech_specs.py
 ```
 
-- `skills/writing-tech-specs/SKILL.md` is the entry point and routing surface
+- `.agents/plugins/marketplace.json` lets `codex plugin marketplace add ...` install this repository through the standard marketplace command
+- `.codex-plugin/plugin.json` declares the repository root as a Codex plugin
+- `skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface
 - `skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
 - `scripts/validate_writing_tech_specs.py` validates the repo, candidate specs, and pre-send leakage checks
 - `tests/test_validate_writing_tech_specs.py` covers the validator behavior
@@ -109,18 +166,20 @@ The repo is intentionally small:
 
 This repo includes a local validator at `scripts/validate_writing_tech_specs.py`.
 
-Use it in three modes:
+Use it in four modes:
 
 ```bash
 python3 scripts/validate_writing_tech_specs.py repo-check
-python3 scripts/validate_writing_tech_specs.py spec-check /path/to/spec.md
-python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/spec.md
+python3 scripts/validate_writing_tech_specs.py spec-check /path/to/design/index.html
+python3 scripts/validate_writing_tech_specs.py checklist-check /path/to/design/checklist.json
+python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/design/index.html
 ```
 
 What each mode checks:
 
-- `repo-check`: repository self-check for `README.md`, `SKILL.md`, `rules/`, local links, and rule-list drift
-- `spec-check`: required structure plus high-confidence bad smells such as request parroting, missing concrete phase details, vague acceptance language, and silent-success fallback semantics
+- `repo-check`: repository self-check for plugin manifest, `README.md`, `SKILL.md`, `rules/`, local links, and rule-list drift
+- `spec-check`: required structure for Markdown or HTML plus high-confidence bad smells such as request parroting, missing concrete phase details, vague acceptance language, and silent-success fallback semantics
+- `checklist-check`: validates that execution tracking is JSON and each item has required spec linkage and completion fields
 - `preflight-send`: privacy and leakage gate before sending a spec to any API; blocks obvious secrets, private absolute paths, and custom blocked terms/domains
 
 Optional preflight config:
@@ -149,13 +208,25 @@ Exit behavior:
 
 语言切换：[English](#english) | [中文](#chinese)
 
-这是一个用于编写技术方案、实施计划、迁移计划和架构说明的 Codex skill，目标是让工程师或下一个 agent 不靠猜也能直接开工。
+这是一个用于编写技术方案、实施计划、迁移计划和架构说明的 Codex plugin，目标是让工程师或下一个 agent 不靠猜也能直接开工。
+
+快速安装：
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref main
+```
+
+完整安装和排查指南：[INSTALL.md](INSTALL.md)。
 
 ## 这个 skill 强调什么
 
 - 先直接写问题，不先铺背景
 - 实事求是，不为了讨好使用者把有问题的需求写得像没问题一样
 - 错误语义要明确；不要默认加静默成功、静默跳过、best-effort 兜底，除非设计真的要求这样做
+- 新设计文档默认输出 HTML；Markdown 只作为已有 Markdown 规范、显式要求或渲染环境受限时的 legacy fallback
+- 默认用带索引的 `index.html` 加子模块 HTML 页面承载详细设计
+- 用 Mermaid 绘制 UML 和流程图，并在 HTML 中配置运行时，让图可以直接渲染
+- 执行 checklist 继续用 JSON
 - 边界、所有权、调用顺序、失败分支都要写清楚
 - 架构/边界图只在边界是新的、变了、不清楚、或者对实现真的重要时才要求；已有 canonical 图应复用或原位更新，不要每轮重画
 - 契约和验收标准必须可检查
@@ -167,15 +238,17 @@ Exit behavior:
 
 ## 包含的规则文件
 
-`SKILL.md` 是入口。
+`.codex-plugin/plugin.json` 是 plugin manifest。`SKILL.md` 是 skill 入口。
 
 `rules/` 目录分别负责：
 
 | 文件 | 说明 |
 |------|------|
 | `output-package.md` | 如何选择文档形态，而不是强制某套本地文件结构 |
+| `html-output-rules.md` | HTML-first 输出包、Mermaid 渲染配置和 JSON checklist 格式 |
 | `required-sections.md` | 一份可施工主文档通常需要哪些章节 |
-| `diagram-rules.md` | 什么时候该画 ASCII 图、什么时候应复用已有 canonical 图、图要画到什么精度 |
+| `diagram-rules.md` | 什么时候该画图、什么时候应复用已有 canonical 图、图要画到什么精度 |
+| `mermaid-uml-rules.md` | Mermaid UML 图形类型及其适用场景 |
 | `filesystem-layout-rules.md` | 如何用稳定根路径 + tree/prefix layout + ownership 规则描述目录和输出布局 |
 | `contract-rules.md` | 接口、schema、状态机、存储语义，以及失败行为如何写清楚 |
 | `acceptance-rules.md` | 如何写可检查的完成信号和零容忍约束 |
@@ -187,6 +260,9 @@ Exit behavior:
 这个 skill 把写 spec 当成“可施工设计”，不是“叙述性文档”。
 
 - implementation plan 可以使用完整 spec 结构
+- 新设计包默认使用 `design/index.html` 和详细的 `design/modules/*.html`
+- HTML 中的 Mermaid 图必须配置运行时并能直接渲染
+- 执行 checklist 保持结构化 JSON，通常是 `design/checklist.json`
 - workflow、migration、rollout、cutover 也遵守同样的严谨度，但只保留真正适用的章节
 - 如果仓库已经有 canonical 文档，就应在原位增量更新，而不是平行再写一份 plan
 - 图是条件性的；只有顺序、分支、所有权或边界否则会变得含糊时才画
@@ -196,7 +272,37 @@ Exit behavior:
 
 ## 在 Codex 里安装
 
-把下面这段直接贴给 Codex：
+使用 Codex plugin marketplace 标准命令安装。不要手工 clone 到 `~/plugins`，也不要手工覆盖 marketplace JSON。
+
+从 GitHub 安装：
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref main
+```
+
+只有需要使用其他分支、tag 或 commit 时才改 `--ref`：
+
+```bash
+codex plugin marketplace add yin52133/codex-write-specs --ref <branch-or-tag-or-commit>
+```
+
+等价的完整 URL 写法：
+
+```bash
+codex plugin marketplace add https://github.com/yin52133/codex-write-specs
+```
+
+本地开发当前仓库时：
+
+```bash
+codex plugin marketplace add /home/ps/project/codex-write-specs
+```
+
+本仓库包含 `.agents/plugins/marketplace.json`，它会通过标准 marketplace 命令暴露仓库根目录下的 `.codex-plugin/plugin.json`，并默认安装 `codex-write-specs`。
+
+升级、移除、本地开发安装和验证命令见 [INSTALL.md](INSTALL.md)。
+
+Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 命令时的备用：
 
 ```text
 帮我从 `https://github.com/yin52133/codex-write-specs` 安装 `writing-tech-specs` 这个 skill。
@@ -211,9 +317,9 @@ Exit behavior:
 ## 使用示例
 
 ```text
-/writing-tech-specs write an implementation plan for a retry-safe job processor
-/writing-tech-specs write an RFC for a lease-based retry handoff
-/writing-tech-specs write a migration plan from a polling workflow to event-driven processing
+/writing-tech-specs write an HTML implementation spec for a retry-safe job processor
+/writing-tech-specs write an HTML RFC for a lease-based retry handoff with Mermaid diagrams
+/writing-tech-specs write a migration plan from polling to event-driven processing with checklist.json
 /writing-tech-specs write a rollout plan for a schema change with canary checks
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
@@ -225,6 +331,12 @@ Exit behavior:
 
 ```text
 .
+├── .agents/
+│   └── plugins/
+│       └── marketplace.json
+├── .codex-plugin/
+│   └── plugin.json
+├── INSTALL.md
 ├── README.md
 ├── LICENSE
 ├── scripts/
@@ -234,8 +346,10 @@ Exit behavior:
 │       ├── SKILL.md
 │       └── rules/
 │           ├── output-package.md
+│           ├── html-output-rules.md
 │           ├── required-sections.md
 │           ├── diagram-rules.md
+│           ├── mermaid-uml-rules.md
 │           ├── filesystem-layout-rules.md
 │           ├── contract-rules.md
 │           ├── acceptance-rules.md
@@ -245,7 +359,9 @@ Exit behavior:
     └── test_validate_writing_tech_specs.py
 ```
 
-- `skills/writing-tech-specs/SKILL.md` 是入口和触发面
+- `.agents/plugins/marketplace.json` 让 `codex plugin marketplace add ...` 可以通过标准 marketplace 命令安装这个仓库
+- `.codex-plugin/plugin.json` 把仓库根目录声明为 Codex plugin
+- `skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面
 - `skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
 - `scripts/validate_writing_tech_specs.py` 负责仓库自检、spec 校验和发送前泄露门禁
 - `tests/test_validate_writing_tech_specs.py` 覆盖校验器行为
@@ -254,18 +370,20 @@ Exit behavior:
 
 仓库内置了一个本地校验脚本：`scripts/validate_writing_tech_specs.py`。
 
-支持三种模式：
+支持四种模式：
 
 ```bash
 python3 scripts/validate_writing_tech_specs.py repo-check
-python3 scripts/validate_writing_tech_specs.py spec-check /path/to/spec.md
-python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/spec.md
+python3 scripts/validate_writing_tech_specs.py spec-check /path/to/design/index.html
+python3 scripts/validate_writing_tech_specs.py checklist-check /path/to/design/checklist.json
+python3 scripts/validate_writing_tech_specs.py preflight-send /path/to/design/index.html
 ```
 
-三种模式分别检查：
+四种模式分别检查：
 
-- `repo-check`：仓库自检，检查 `README.md`、`SKILL.md`、`rules/`、本地链接，以及规则文件清单是否漂移
-- `spec-check`：检查必要结构和高置信坏味道，例如需求复述、阶段描述不具体、验收空话、静默成功式兜底
+- `repo-check`：仓库自检，检查 plugin manifest、`README.md`、`SKILL.md`、`rules/`、本地链接，以及规则文件清单是否漂移
+- `spec-check`：检查 Markdown 或 HTML 的必要结构和高置信坏味道，例如需求复述、阶段描述不具体、验收空话、静默成功式兜底
+- `checklist-check`：检查执行跟踪是否为 JSON，且每个条目都有 spec 链接和完成信号
 - `preflight-send`：在把 spec 发给任何 API 前做泄露门禁，阻断明显的密钥、私有绝对路径，以及自定义敏感词/域名
 
 可选的门禁配置：

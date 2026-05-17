@@ -128,12 +128,13 @@ Bad:
 - listing directories without saying which one is canonical
 - copying the whole repo tree when only one subtree changed
 
-## When to Split Into `filesystem-layout.md`
+## When to Split Into `filesystem-layout.html`
 
-Use a companion `filesystem-layout.md` when:
+Use a companion `filesystem-layout.html` when:
 - the layout is central to the design
 - the main spec would become noisy if it included the full tree
 - the output bundle has enough detail to need its own contract
 - ownership boundaries are part of the risk or review surface
 
 Otherwise, a short subsection inside the main spec is enough.
+Use `filesystem-layout.md` only when the package is intentionally using legacy Markdown fallback.

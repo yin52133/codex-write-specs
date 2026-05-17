@@ -11,6 +11,9 @@ from pathlib import Path
 
 
 REPO_REQUIRED_PATHS = [
+    Path(".agents/plugins/marketplace.json"),
+    Path(".codex-plugin/plugin.json"),
+    Path("INSTALL.md"),
     Path("README.md"),
     Path("skills/writing-tech-specs/SKILL.md"),
     Path("skills/writing-tech-specs/rules"),
@@ -23,6 +26,14 @@ REQUIRED_SECTION_PATTERNS = {
     "acceptance": [r"failure cases and acceptance", r"\bacceptance\b", r"验收", r"验证"],
     "phases": [r"implementation phases", r"rollout steps", r"实施阶段", r"阶段"],
 }
+
+CHECKLIST_REQUIRED_ITEM_FIELDS = [
+    "id",
+    "title",
+    "status",
+    "spec_anchor",
+    "done_when",
+]
 
 VAGUE_ACCEPTANCE_PHRASES = [
     "works correctly",
@@ -130,7 +141,15 @@ def normalize_line(text: str) -> str:
 
 
 def extract_headings(text: str) -> list[str]:
-    return [normalize_heading(match.group(1)) for match in re.finditer(r"^#{1,6}\s+(.*)$", text, re.MULTILINE)]
+    markdown_headings = [
+        normalize_heading(match.group(1))
+        for match in re.finditer(r"^#{1,6}\s+(.*)$", text, re.MULTILINE)
+    ]
+    html_headings = [
+        normalize_heading(re.sub(r"<[^>]+>", " ", match.group(2)))
+        for match in re.finditer(r"<h([1-6])(?:\s[^>]*)?>(.*?)</h\1>", text, re.IGNORECASE | re.DOTALL)
+    ]
+    return markdown_headings + html_headings
 
 
 def heading_exists(headings: list[str], patterns: list[str]) -> bool:
@@ -142,6 +161,9 @@ def heading_exists(headings: list[str], patterns: list[str]) -> bool:
 
 
 def extract_section(text: str, title_patterns: list[str]) -> str:
+    if re.search(r"<h[1-6](?:\s[^>]*)?>", text, re.IGNORECASE):
+        return extract_html_section(text, title_patterns)
+
     lines = text.splitlines()
     start = None
     start_level = None
@@ -163,6 +185,24 @@ def extract_section(text: str, title_patterns: list[str]) -> str:
             end = index
             break
     return "\n".join(lines[start:end]).strip()
+
+
+def extract_html_section(text: str, title_patterns: list[str]) -> str:
+    heading_pattern = re.compile(r"<h([1-6])(?:\s[^>]*)?>(.*?)</h\1>", re.IGNORECASE | re.DOTALL)
+    headings = list(heading_pattern.finditer(text))
+    for index, match in enumerate(headings):
+        heading = normalize_heading(re.sub(r"<[^>]+>", " ", match.group(2)))
+        if not any(re.search(pattern, heading) for pattern in title_patterns):
+            continue
+        level = int(match.group(1))
+        start = match.end()
+        end = len(text)
+        for next_match in headings[index + 1 :]:
+            if int(next_match.group(1)) <= level:
+                end = next_match.start()
+                break
+        return text[start:end].strip()
+    return ""
 
 
 def markdown_links(text: str) -> list[str]:
@@ -228,8 +268,51 @@ def repo_check(root: Path) -> list[Issue]:
     skill_path = root / "skills" / "writing-tech-specs" / "SKILL.md"
     rules_dir = root / "skills" / "writing-tech-specs" / "rules"
     readme_path = root / "README.md"
-    if not skill_path.exists() or not rules_dir.exists() or not readme_path.exists():
+    plugin_path = root / ".codex-plugin" / "plugin.json"
+    marketplace_path = root / ".agents" / "plugins" / "marketplace.json"
+    if (
+        not skill_path.exists()
+        or not rules_dir.exists()
+        or not readme_path.exists()
+        or not plugin_path.exists()
+        or not marketplace_path.exists()
+    ):
         return issues
+
+    try:
+        plugin = json.loads(load_text(plugin_path))
+    except json.JSONDecodeError as exc:
+        add_issue(issues, "ERROR", plugin_path, f"plugin manifest is not valid JSON: {exc}")
+        plugin = {}
+
+    if isinstance(plugin, dict):
+        if plugin.get("name") != "codex-write-specs":
+            add_issue(issues, "ERROR", plugin_path, "plugin manifest name must be codex-write-specs")
+        if plugin.get("skills") != "./skills/":
+            add_issue(issues, "ERROR", plugin_path, "plugin manifest must point skills to ./skills/")
+    else:
+        add_issue(issues, "ERROR", plugin_path, "plugin manifest must be a JSON object")
+
+    try:
+        marketplace = json.loads(load_text(marketplace_path))
+    except json.JSONDecodeError as exc:
+        add_issue(issues, "ERROR", marketplace_path, f"marketplace manifest is not valid JSON: {exc}")
+        marketplace = {}
+
+    if isinstance(marketplace, dict):
+        entries = marketplace.get("plugins")
+        if not isinstance(entries, list) or not entries:
+            add_issue(issues, "ERROR", marketplace_path, "marketplace manifest must contain at least one plugin entry")
+        elif not any(
+            isinstance(entry, dict)
+            and entry.get("name") == "codex-write-specs"
+            and isinstance(entry.get("source"), dict)
+            and entry["source"].get("path") == "."
+            for entry in entries
+        ):
+            add_issue(issues, "ERROR", marketplace_path, "marketplace must expose codex-write-specs from the repository root")
+    else:
+        add_issue(issues, "ERROR", marketplace_path, "marketplace manifest must be a JSON object")
 
     actual_rules = sorted(path.name for path in rules_dir.glob("*.md"))
     skill_text = load_text(skill_path)
@@ -322,6 +405,39 @@ def check_fallback_semantics(path: Path, text: str, issues: list[Issue]) -> None
             add_issue(issues, "WARN", path, "fallback semantics smell: retry/degradation/skip/partial-success behavior appears without explicit trigger, status, visibility, and invariant rules")
 
 
+def check_html_structure(path: Path, text: str, issues: list[Issue]) -> None:
+    if path.suffix.lower() not in {".html", ".htm"}:
+        return
+    if not re.search(r"<title>\s*[^<]+?\s*</title>", text, re.IGNORECASE | re.DOTALL):
+        add_issue(issues, "ERROR", path, "HTML spec is missing a meaningful title element")
+    if not re.search(r"<h1(?:\s[^>]*)?>\s*.+?\s*</h1>", text, re.IGNORECASE | re.DOTALL):
+        add_issue(issues, "ERROR", path, "HTML spec is missing an h1 heading")
+
+    section_headings = re.findall(r"<h([2-6])([^>]*)>", text, re.IGNORECASE)
+    for level, attrs in section_headings:
+        if "id=" not in attrs.lower():
+            add_issue(issues, "WARN", path, f"HTML h{level} heading lacks a stable id anchor")
+            break
+
+    if path.name.lower() == "index.html" and not re.search(r'href=["\']modules/[^"\']+\.html(?:#[^"\']*)?["\']', text, re.IGNORECASE):
+        add_issue(issues, "ERROR", path, "index.html must link to at least one modules/*.html submodule page")
+
+
+def check_html_mermaid_runtime(path: Path, text: str, issues: list[Issue]) -> None:
+    if path.suffix.lower() not in {".html", ".htm"}:
+        return
+    has_mermaid_block = bool(
+        re.search(r'class=["\'][^"\']*\bmermaid\b', text, re.IGNORECASE)
+        or re.search(r"<pre[^>]*>\s*(flowchart|sequenceDiagram|stateDiagram-v2|classDiagram|erDiagram|gantt|journey|mindmap|graph)\b", text, re.IGNORECASE)
+    )
+    if not has_mermaid_block:
+        return
+    if "mermaid.initialize" not in text:
+        add_issue(issues, "ERROR", path, "HTML contains Mermaid diagrams but does not configure mermaid.initialize")
+    if "mermaid" in text and "<script" not in text.lower():
+        add_issue(issues, "ERROR", path, "HTML contains Mermaid diagrams but does not load a Mermaid script")
+
+
 def spec_check(path: Path) -> list[Issue]:
     issues: list[Issue] = []
     text = load_text(path)
@@ -330,6 +446,42 @@ def spec_check(path: Path) -> list[Issue]:
     check_request_parroting(path, text, issues)
     check_decision_and_phase_specificity(path, text, issues)
     check_fallback_semantics(path, text, issues)
+    check_html_structure(path, text, issues)
+    check_html_mermaid_runtime(path, text, issues)
+    return issues
+
+
+def checklist_check(path: Path) -> list[Issue]:
+    issues: list[Issue] = []
+    if path.suffix.lower() != ".json":
+        add_issue(issues, "ERROR", path, "checklist must be a JSON file")
+        return issues
+
+    try:
+        data = json.loads(load_text(path))
+    except json.JSONDecodeError as exc:
+        add_issue(issues, "ERROR", path, f"checklist is not valid JSON: {exc}")
+        return issues
+
+    if not isinstance(data, dict):
+        add_issue(issues, "ERROR", path, "checklist must be a JSON object")
+        return issues
+
+    items = data.get("items")
+    if not isinstance(items, list):
+        add_issue(issues, "ERROR", path, "checklist must contain an items array")
+        return issues
+
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            add_issue(issues, "ERROR", path, f"checklist item {index} must be an object")
+            continue
+        for field in CHECKLIST_REQUIRED_ITEM_FIELDS:
+            if field not in item or item[field] in ("", None):
+                add_issue(issues, "ERROR", path, f"checklist item {index} missing required field: {field}")
+        if item.get("status") not in {"pending", "in_progress", "done", "blocked", "cancelled"}:
+            add_issue(issues, "WARN", path, f"checklist item {index} uses a non-standard status")
+
     return issues
 
 
@@ -384,6 +536,9 @@ def build_parser() -> argparse.ArgumentParser:
     spec_parser = subparsers.add_parser("spec-check", help="Validate a generated or edited spec file.")
     spec_parser.add_argument("path", type=Path)
 
+    checklist_parser = subparsers.add_parser("checklist-check", help="Validate a JSON execution checklist.")
+    checklist_parser.add_argument("path", type=Path)
+
     send_parser = subparsers.add_parser("preflight-send", help="Scan a file for secrets, privacy leaks, and blocked terms before sending it to an API.")
     send_parser.add_argument("path", type=Path)
     send_parser.add_argument("--config", type=Path, default=None)
@@ -399,6 +554,8 @@ def main(argv: list[str] | None = None) -> int:
         issues = repo_check(args.root.resolve())
     elif args.command == "spec-check":
         issues = spec_check(args.path.resolve())
+    elif args.command == "checklist-check":
+        issues = checklist_check(args.path.resolve())
     elif args.command == "preflight-send":
         issues = preflight_send(args.path.resolve(), args.config.resolve() if args.config else None)
     else:

@@ -5,8 +5,9 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 ## Package Shape
 
 - [ ] There is exactly one canonical entry document for this change
+- [ ] New design packages default to `index.html`; Markdown is used only as an existing-canonical-doc or explicit fallback
 - [ ] Companion files exist only when they add distinct information
-- [ ] Execution tracking appears in at most one place, if tracking is part of the deliverable
+- [ ] Execution tracking appears in at most one `checklist.json`, if tracking is part of the deliverable
 - [ ] Revision history lives in the repo's existing canonical location, if such a location exists
 - [ ] No duplicate plan/spec/status documents restate the same content
 
@@ -19,6 +20,8 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 ## Architecture and Layout
 
 - [ ] A system-boundary or architecture diagram exists when boundaries are new, changed, ambiguous, or materially important to implementation
+- [ ] HTML files containing Mermaid diagrams include a Mermaid runtime configuration that renders the diagrams directly
+- [ ] `index.html` links to each submodule HTML page when submodule pages exist
 - [ ] Existing canonical diagrams were reused or updated in place when still correct; equivalent diagrams were not redrawn in every parallel or iterative document
 - [ ] The architecture diagram shows entrypoints, reads/writes, outputs, and unchanged leaves when those boundaries matter
 - [ ] A filesystem layout contract exists when the change introduces new directories, non-trivial output bundles, or package boundaries

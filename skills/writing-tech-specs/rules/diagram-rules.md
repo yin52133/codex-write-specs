@@ -2,9 +2,9 @@
 
 ## When to Draw
 
-ASCII diagrams are required when flow or structure matters.
+Diagrams are required when flow or structure matters. In new HTML design packages, Mermaid is the default diagram format so the rendered document shows the actual design graph. In legacy Markdown fallback, ASCII remains acceptable when Mermaid rendering is unavailable.
 
-Use ASCII for:
+Use diagrams for:
 - startup or initialization sequence
 - call order between modules or services
 - system boundary or architecture overview
@@ -36,6 +36,8 @@ Pick the type that matches the structure you are describing.
 | Data flow | Data transforms as it moves through the system | input → parse → validate → store |
 
 If two types fit, prefer sequence or state machine. They force explicit order and triggers.
+
+For HTML output, choose Mermaid syntax using [mermaid-uml-rules.md](mermaid-uml-rules.md). For Markdown fallback, keep ASCII diagrams readable and directional.
 
 ## Reuse Before Redraw
 
@@ -101,7 +103,7 @@ A good boundary diagram usually shows:
 - outputs, reports, or downstream systems that are written or served
 - leaves that stay unchanged, either in the diagram or as a short list under it
 
-Example:
+Legacy Markdown fallback example:
 
 ```text
 User / Scheduler
@@ -140,11 +142,13 @@ Every diagram must:
 - use names a human can read immediately
 - show the failure branch if behavior differs from success
 
+For Mermaid diagrams, arrow syntax depends on the Mermaid diagram type. Direction and order must still be visually clear.
+
 ## Mermaid
 
-Default is ASCII. Use Mermaid only when the user explicitly requests it.
+Default for new HTML design packages is Mermaid. Use ASCII only for legacy Markdown fallback or when the repository cannot render Mermaid.
 
-When switching to Mermaid, choose the matching type:
+When using Mermaid, choose the matching type:
 
 | Mermaid type | Use for |
 |-------------|---------|
@@ -152,6 +156,11 @@ When switching to Mermaid, choose the matching type:
 | `sequenceDiagram` | multi-party call sequences with messages |
 | `stateDiagram-v2` | state machines with named transitions |
 | `graph TD` | dependency graphs |
+| `classDiagram` | type, component, or interface structures |
+| `erDiagram` | persistent entities and cardinality |
+| `gantt` | rollout, migration, or cutover schedules |
+
+See [mermaid-uml-rules.md](mermaid-uml-rules.md) for scenario-based selection guidance.
 
 Mermaid example (sequence):
 

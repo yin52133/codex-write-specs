@@ -141,5 +141,5 @@ A header that requires reading the section to understand what it covers needs re
 - human-readable before agent-readable
 
 Prefer tables over prose for contracts.
-Prefer ASCII diagrams over prose for flows.
+Prefer Mermaid diagrams over prose for flows in HTML output. Prefer ASCII only for legacy Markdown fallback.
 Prefer direct rules over explanatory paragraphs.

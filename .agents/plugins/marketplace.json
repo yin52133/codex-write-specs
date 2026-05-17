@@ -1,0 +1,20 @@
+{
+  "name": "codex-write-specs",
+  "interface": {
+    "displayName": "Codex Write Specs"
+  },
+  "plugins": [
+    {
+      "name": "codex-write-specs",
+      "source": {
+        "source": "local",
+        "path": "."
+      },
+      "policy": {
+        "installation": "INSTALLED_BY_DEFAULT",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

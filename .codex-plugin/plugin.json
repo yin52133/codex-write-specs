@@ -1,0 +1,38 @@
+{
+  "name": "codex-write-specs",
+  "version": "0.2.0",
+  "description": "Codex plugin for writing detailed, buildable technical specs with HTML-first design documents and JSON execution checklists.",
+  "author": {
+    "name": "yin52133",
+    "email": "yin52133@users.noreply.github.com",
+    "url": "https://github.com/yin52133"
+  },
+  "homepage": "https://github.com/yin52133/codex-write-specs",
+  "repository": "https://github.com/yin52133/codex-write-specs",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "technical-specs",
+    "design-docs",
+    "mermaid",
+    "html"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Write Specs",
+    "shortDescription": "Write buildable technical specs as HTML-first design packages.",
+    "longDescription": "Install with `codex plugin marketplace add yin52133/codex-write-specs --ref main`. Provides Codex guidance for detailed technical specs, implementation plans, architecture docs, Mermaid-backed UML diagrams, and JSON execution checklists.",
+    "developerName": "yin52133",
+    "category": "Productivity",
+    "capabilities": [
+      "Write"
+    ],
+    "websiteURL": "https://github.com/yin52133/codex-write-specs",
+    "defaultPrompt": [
+      "Show me how to install codex-write-specs as a Codex plugin.",
+      "Write an HTML design spec for this feature.",
+      "Create a detailed implementation plan with Mermaid diagrams."
+    ],
+    "brandColor": "#2563EB"
+  }
+}

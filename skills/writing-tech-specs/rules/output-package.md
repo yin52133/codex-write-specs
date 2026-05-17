@@ -12,12 +12,16 @@ Do not invent a new package shape just because this skill shows a possible patte
 
 If no convention exists, start with this default package:
 
-- `spec.md` — main document: problem, scope, flows, contracts, acceptance, phases
-- `changes.md` — revision log only, when revision history is part of the deliverable and the repo has no existing canonical location
-- `references.md` — references and design-decision mappings only, when external references are requested or materially used
+- `design/index.html` — canonical entry document: problem, scope, architecture map, links to submodules, acceptance, phases
+- `design/modules/*.html` — submodule design pages when a runtime flow, contract, storage model, integration, or rollout detail needs sustained detail
+- `design/checklist.json` — execution tracker only when the repo uses one for the workstream or tracking is part of the requested output
+- `design/changes.html` — revision log only when revision history is part of the deliverable and the repo has no existing canonical location
+- `design/references.html` — references and design-decision mappings only when external references are requested or materially used
 
-For plan-first work, keep one canonical `spec.md` unless a separate file is genuinely needed for audience or size.
-Do not create both `plan.md` and `spec.md` if they restate the same content.
+For plan-first work, keep one canonical `index.html` unless a separate file is genuinely needed for audience or size.
+Do not create both `plan.html` and `index.html` if they restate the same content.
+
+Markdown is the legacy fallback. Use `spec.md` only when the repository already uses Markdown canonical specs, the target review tool cannot render HTML, or the user explicitly requests Markdown. See [html-output-rules.md](html-output-rules.md).
 
 ## Common Package Shapes
 
@@ -30,32 +34,32 @@ Medium changes:
 
 Large systems:
 - one canonical entry document
-- topic files grouped by domain or phase when the main document becomes hard to scan
+- topic files grouped by domain, module, runtime flow, data contract, or phase when the main document becomes hard to scan
 
 ## Optional Contract Files
 
 Add a companion contract file when a section in the main document becomes too large to scan in one pass.
 
 Common examples:
-- `cli-contract.md`
-- `api-contract.md`
-- `interface-contracts.md`
-- `schema.md`
-- `filesystem-layout.md`
-- `state-machine.md`
-- `rollout.md`
-- `host-integration.md`
+- `cli-contract.html`
+- `api-contract.html`
+- `interface-contracts.html`
+- `schema.html`
+- `filesystem-layout.html`
+- `state-machine.html`
+- `rollout.html`
+- `host-integration.html`
 
-Use `filesystem-layout.md` when the change creates or reorganizes a tool-local subtree, output bundle, or ownership boundary between code, config, docs, tests, and generated artifacts.
+Use `filesystem-layout.html` when the change creates or reorganizes a tool-local subtree, output bundle, or ownership boundary between code, config, docs, tests, and generated artifacts. Use `filesystem-layout.md` only for legacy Markdown fallback.
 
 ## Useful Companion Files
 
 Use companion files only when they prevent clutter or ambiguity.
 
 Common examples:
-- `references.md`
+- `references.html`
 - the repository's existing revision-log file, when one already exists
-- the repository's canonical task or checklist file, when the same workstream is execution-tracked there or execution tracking is explicitly part of the requested deliverable
+- `checklist.json`, when the same workstream is execution-tracked there or execution tracking is explicitly part of the requested deliverable
 
 ## One Source Per Purpose
 
@@ -101,12 +105,12 @@ Do not split just to create the appearance of structure.
 For systems with many independent subsystems, number topic files by domain or phase under one canonical entry point.
 
 Good:
-- `01-overview.md`
-- `02-storage.md`
-- `03-runtime-flows.md`
-- `04-cutover.md`
+- `01-overview.html`
+- `02-storage.html`
+- `03-runtime-flows.html`
+- `04-cutover.html`
 
 Bad:
 - one top-level file per minor decision
-- `spec.md` plus `migration-plan.md` that repeats the same plan
-- `spec.md` plus `workflow.md` that mirrors the same execution steps
+- `index.html` plus `migration-plan.html` that repeats the same plan
+- `index.html` plus `workflow.html` that mirrors the same execution steps

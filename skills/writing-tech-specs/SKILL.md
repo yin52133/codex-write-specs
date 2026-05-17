@@ -1,6 +1,6 @@
 ---
 name: writing-tech-specs
-description: Use when writing or revising a technical plan, implementation plan, workflow plan, process flow plan, migration plan, rollout plan, cutover plan, RFC, architecture spec, interface contract, schema, state machine, or implementation spec for engineers or the next coding agent.
+description: Use when writing or revising an HTML-first technical design package, technical plan, implementation plan, workflow plan, process flow plan, migration plan, rollout plan, cutover plan, RFC, architecture spec, interface contract, schema, state machine, or implementation spec for engineers or the next coding agent.
 ---
 
 # Writing Technical Specs And Plans
@@ -12,6 +12,8 @@ Write specs and plans that let an implementer start work without guessing.
 This skill is guidance, not a repository-local file policy. Follow the current project's canonical docs, filenames, and section layout when they already work. Introduce new structure only when the existing structure is missing, misleading, or explicitly in scope to change.
 
 Generalized does not mean structure-free. When a project does not already have a good canonical shape, this skill still expects a standard package, standard section discipline, and explicit review gates so the spec normalizes the request into a buildable design.
+
+Default new design output is HTML. Markdown is a legacy fallback for existing Markdown-only canonical docs, explicit user requests, or review systems that cannot render HTML. Execution checklists remain JSON.
 
 ## Truthfulness and Failure Semantics
 
@@ -47,6 +49,7 @@ Do not widen an incremental revision just to rewrite untouched canonical text fo
 Use this skill when the user wants to:
 
 - write an implementation plan
+- write an HTML design package with an `index.html` entry point and submodule pages
 - write a workflow plan or process flow plan for a technical change
 - write a migration, rollout, or cutover plan
 - write or revise an architecture doc or RFC
@@ -101,7 +104,7 @@ Incremental update means:
 
 Precedence rule for legacy canonical specs:
 - if the existing canonical spec set predates this skill's default package or section layout, treat the legacy layout as authoritative for this update
-- do not force an old canonical spec set into the default `spec.md` package or section order just to match this skill
+- do not force an old canonical spec set into the default `index.html` package or section order just to match this skill
 - migrate to the default package or section layout only when the current file/package structure is itself wrong, misleading, or explicitly in scope for the revision
 
 Incremental update is not limited to renaming. It may include:
@@ -127,9 +130,9 @@ When a changed design point has downstream references, audit and update them tog
 ## Output Guidance
 
 Prefer the smallest clear document set:
-- one canonical entry document for the change
+- one canonical entry document for the change, defaulting to `index.html` for new design packages
 - optional companion files only when they carry distinct content
-- at most one canonical execution tracker, if the repo uses one for the same workstream or tracking is part of the requested output
+- at most one canonical execution tracker, as `checklist.json`, if the repo uses one for the same workstream or tracking is part of the requested output
 - at most one revision log, if the repo keeps one
 
 If no canonical package exists, use the default package and section discipline from `rules/output-package.md` and `rules/required-sections.md`.
@@ -140,8 +143,10 @@ Do not force a filename pattern when the project already has a good one.
 Detailed rules are in the `rules/` directory:
 
 - [Output package guidance](rules/output-package.md) — the default package shape, split triggers, and how to adapt it without forcing local conventions
+- [HTML output rules](rules/html-output-rules.md) — HTML-first package rules, Mermaid rendering setup, and JSON checklist format
 - [Default section set](rules/required-sections.md) — the default section order, conditional sections, and what a buildable main spec usually needs
-- [Diagram rules](rules/diagram-rules.md) — when to draw ASCII, when not to
+- [Diagram rules](rules/diagram-rules.md) — when to draw diagrams, when not to, and how HTML-first output changes the default
+- [Mermaid UML rules](rules/mermaid-uml-rules.md) — Mermaid UML diagram types and scenario-based selection guidance
 - [Filesystem layout rules](rules/filesystem-layout-rules.md) — how to document repo trees, ownership boundaries, and run-scoped output layouts
 - [Contract rules](rules/contract-rules.md) — interface, schema, state machine, and storage semantics format
 - [Acceptance rules](rules/acceptance-rules.md) — how to write checkable completion criteria

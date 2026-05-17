@@ -31,6 +31,34 @@ class RepoCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "skills" / "writing-tech-specs" / "rules").mkdir(parents=True)
+            (root / ".agents" / "plugins").mkdir(parents=True)
+            (root / ".agents" / "plugins" / "marketplace.json").write_text(
+                json.dumps(
+                    {
+                        "name": "codex-write-specs",
+                        "plugins": [
+                            {
+                                "name": "codex-write-specs",
+                                "source": {"source": "local", "path": "."},
+                                "policy": {"installation": "INSTALLED_BY_DEFAULT", "authentication": "ON_USE"},
+                                "category": "Productivity",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / ".codex-plugin").mkdir()
+            (root / ".codex-plugin" / "plugin.json").write_text(
+                json.dumps(
+                    {
+                        "name": "codex-write-specs",
+                        "version": "0.1.0",
+                        "skills": "./skills/",
+                    }
+                ),
+                encoding="utf-8",
+            )
             (root / "skills" / "writing-tech-specs" / "SKILL.md").write_text(
                 textwrap.dedent(
                     """\
@@ -51,6 +79,7 @@ class RepoCheckTests(unittest.TestCase):
             (root / "skills" / "writing-tech-specs" / "rules" / "review-checklist.md").write_text(
                 "# Review Checklist\n", encoding="utf-8"
             )
+            (root / "INSTALL.md").write_text("# Install\n", encoding="utf-8")
             (root / "README.md").write_text(
                 textwrap.dedent(
                     """\
@@ -70,6 +99,84 @@ class RepoCheckTests(unittest.TestCase):
 
 
 class SpecCheckTests(unittest.TestCase):
+    def test_spec_check_accepts_html_headings_and_mermaid_runtime(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = Path(tmp) / "index.html"
+            spec.write_text(
+                textwrap.dedent(
+                    """\
+                    <!doctype html>
+                    <html>
+                      <head>
+                        <title>Retry Design</title>
+                        <script type="module">
+                          import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                          mermaid.initialize({ startOnLoad: true, securityLevel: "strict" });
+                        </script>
+                      </head>
+                      <body>
+                        <h1>Retry Design</h1>
+                        <nav><a href="modules/runtime-flow.html">Runtime flow module</a></nav>
+                        <h2 id="problem-and-goal">Problem and Goal</h2>
+                        <p>Retry handoff can process the same job twice after lease expiry.</p>
+                        <h2 id="scope-and-non-goals">Scope and Non-Goals</h2>
+                        <p>In scope: deterministic handoff. Out of scope: cross-region failover.</p>
+                        <h2 id="core-decisions">Core Decisions</h2>
+                        <p><strong>What:</strong> Store ownership before enqueue. <strong>Why:</strong> recovery needs one owner. <strong>Reversal condition:</strong> the queue owns leases.</p>
+                        <h2 id="runtime-flows">Runtime Flows</h2>
+                        <pre class="mermaid">
+                        sequenceDiagram
+                            participant Worker
+                            participant Store
+                            Worker->>Store: claim(job_id)
+                        </pre>
+                        <h2 id="failure-cases-and-acceptance">Failure Cases and Acceptance</h2>
+                        <p>Capability: deterministic handoff. Failure example: two workers claim one job. Expected: one claim wins. Completion signal: duplicate claim count = 0.</p>
+                        <h2 id="implementation-phases-or-rollout-steps">Implementation Phases or Rollout Steps</h2>
+                        <p>Phase 1: ownership write. Includes: claim record. Done when: duplicate claim count = 0.</p>
+                      </body>
+                    </html>
+                    """
+                ),
+                encoding="utf-8",
+            )
+
+            result = run_validator("spec-check", str(spec))
+
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_spec_check_errors_when_html_mermaid_lacks_runtime(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = Path(tmp) / "index.html"
+            spec.write_text(
+                textwrap.dedent(
+                    """\
+                    <h1>Retry Design</h1>
+                    <h2>Problem and Goal</h2>
+                    <p>Retry handoff can process the same job twice after lease expiry.</p>
+                    <h2>Scope and Non-Goals</h2>
+                    <p>In scope: deterministic handoff. Out of scope: cross-region failover.</p>
+                    <h2>Core Decisions</h2>
+                    <p><strong>What:</strong> Store ownership first. <strong>Why:</strong> one owner. <strong>Reversal condition:</strong> the queue owns leases.</p>
+                    <h2>Runtime Flows</h2>
+                    <pre class="mermaid">
+                    flowchart TD
+                        Worker --> Store
+                    </pre>
+                    <h2>Failure Cases and Acceptance</h2>
+                    <p>Capability: deterministic handoff. Failure example: two workers claim one job. Expected: one claim wins. Completion signal: duplicate claim count = 0.</p>
+                    <h2>Implementation Phases or Rollout Steps</h2>
+                    <p>Phase 1: ownership write. Includes: claim record. Done when: duplicate claim count = 0.</p>
+                    """
+                ),
+                encoding="utf-8",
+            )
+
+            result = run_validator("spec-check", str(spec))
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("mermaid.initialize", result.stdout)
+
     def test_spec_check_flags_missing_required_structure(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             spec = Path(tmp) / "spec.md"
@@ -234,6 +341,44 @@ class PreflightSendTests(unittest.TestCase):
             self.assertIn("private path", result.stdout.lower())
             self.assertIn("blocked domain", result.stdout.lower())
             self.assertIn("blocked term", result.stdout.lower())
+
+
+class ChecklistCheckTests(unittest.TestCase):
+    def test_checklist_check_accepts_json_checklist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            checklist = Path(tmp) / "checklist.json"
+            checklist.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "source": "design/index.html",
+                        "items": [
+                            {
+                                "id": "runtime-flow-001",
+                                "title": "Implement deterministic handoff",
+                                "status": "pending",
+                                "spec_anchor": "modules/runtime-flow.html#retry-handoff",
+                                "done_when": "duplicate claim count stays 0",
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = run_validator("checklist-check", str(checklist))
+
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+
+    def test_checklist_check_rejects_markdown_checklist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            checklist = Path(tmp) / "checklist.md"
+            checklist.write_text("- [ ] implement the design\n", encoding="utf-8")
+
+            result = run_validator("checklist-check", str(checklist))
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("checklist must be a JSON file", result.stdout)
 
 
 if __name__ == "__main__":

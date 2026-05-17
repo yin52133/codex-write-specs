@@ -1,6 +1,6 @@
 # Default Sections for a Main Technical Spec
 
-When you are using the default main-spec package, keep the following sections in this order.
+When you are using the default main-spec package, write the main entry as `index.html` and keep the following sections in this order.
 When the project already has a working canonical structure, preserve the equivalent section set in place instead of inventing a second parallel layout.
 
 Implementation plans that define a concrete system change can use the same section set.
@@ -12,6 +12,13 @@ For plan-first documents that coordinate an existing system rather than redefine
 - include boundaries, ownership, flows, and contracts only when the plan changes them or relies on them materially
 
 When editing an existing canonical spec set, update the existing files in place unless there is a concrete reason the file/package structure itself is wrong. Do not create a second parallel spec set just to describe a revision.
+
+For HTML output:
+- `index.html` carries the main section set
+- each major submodule can have a linked `modules/*.html` page
+- each section linked from another page must have a stable `id`
+- use Mermaid diagrams when order, relationships, state transitions, or architecture boundaries need visual detail
+- keep execution tracking in `checklist.json` when a checklist is part of the deliverable
 
 ---
 
@@ -53,7 +60,7 @@ Do not write "future work may include". Name the thing or leave it out.
 
 Who calls this system. What this system calls. What it does not own.
 
-Use an ASCII diagram when boundaries are new, changed, ambiguous, or otherwise materially important to implementation.
+Use a Mermaid architecture or flow diagram when boundaries are new, changed, ambiguous, or otherwise materially important to implementation in HTML output.
 If an existing canonical boundary or architecture diagram already covers the unchanged structure, reference it or update it in place instead of redrawing the same picture in every parallel or iterative document.
 Do not add a filler boundary diagram to a workflow, migration, rollout, or cutover plan that only sequences already-understood systems.
 
@@ -110,7 +117,7 @@ Required for each flow:
 - what success returns or changes
 - what the failure branch does
 
-See [diagram-rules.md](diagram-rules.md) for diagram format requirements.
+See [diagram-rules.md](diagram-rules.md) and [mermaid-uml-rules.md](mermaid-uml-rules.md) for diagram format requirements.
 
 ---
 
@@ -123,7 +130,7 @@ Do not manufacture contract text for unchanged surfaces.
 Every changed persistent data object must have a minimum field table.
 Every changed command, API, or runtime entry must define inputs, success output, and named error behavior.
 
-If the change introduces new package boundaries, tool-local directories, or non-trivial output trees, add a `Filesystem Layout` subsection here or use a companion `filesystem-layout.md`.
+If the change introduces new package boundaries, tool-local directories, or non-trivial output trees, add a `Filesystem Layout` subsection here or use a companion `modules/filesystem-layout.html`.
 See [filesystem-layout-rules.md](filesystem-layout-rules.md) for the required root declaration, tree or prefix layout, and ownership format.
 
 ---
@@ -163,7 +170,7 @@ If a phase entry re-explains the architecture instead of describing what lands i
 
 ## Incremental Revision Guidance
 
-Apply this only when revising an existing canonical design. This is conditional guidance, not a universal required section for every new `spec.md`.
+Apply this only when revising an existing canonical design. This is conditional guidance, not a universal required section for every new `index.html`.
 
 When the task is to update an existing design:
 1. Identify which parts remain correct.
