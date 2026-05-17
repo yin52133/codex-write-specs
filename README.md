@@ -122,6 +122,7 @@ Requirements:
 /writing-tech-specs write a rollout plan for a schema change with canary checks
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
+/codex-write-specs write an HTML architecture spec for a new ownership boundary
 ```
 
 ## Repository layout
@@ -144,6 +145,7 @@ The repo is intentionally small:
 ├── plugins/
 │   └── codex-write-specs/
 │       ├── commands/
+│       │   ├── codex-write-specs.md
 │       │   └── writing-tech-specs.md
 │       ├── .codex-plugin/
 │       │   └── plugin.json
@@ -167,8 +169,9 @@ The repo is intentionally small:
 ```
 
 - `.agents/plugins/marketplace.json` lets `codex plugin marketplace add ...` install `plugins/codex-write-specs/` through the standard marketplace command
-- `plugins/codex-write-specs/.codex-plugin/plugin.json` declares the plugin package
-- `plugins/codex-write-specs/commands/writing-tech-specs.md` provides the `/writing-tech-specs` slash command
+- `plugins/codex-write-specs/.codex-plugin/plugin.json` declares the plugin package, `Interactive` capability, skill path, and command path
+- `plugins/codex-write-specs/commands/writing-tech-specs.md` provides the primary `/writing-tech-specs` slash command
+- `plugins/codex-write-specs/commands/codex-write-specs.md` provides the `/codex-write-specs` plugin-name alias
 - `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface
 - `plugins/codex-write-specs/skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
 - root `.codex-plugin` and `skills` are compatibility symlinks for legacy paths
@@ -339,6 +342,7 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 /writing-tech-specs write a rollout plan for a schema change with canary checks
 /writing-tech-specs write a cutover plan for moving report outputs from local disk to S3
 /writing-tech-specs update the existing storage spec for the new ownership model
+/codex-write-specs write an HTML architecture spec for a new ownership boundary
 ```
 
 ## 目录结构
@@ -361,6 +365,7 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 ├── plugins/
 │   └── codex-write-specs/
 │       ├── commands/
+│       │   ├── codex-write-specs.md
 │       │   └── writing-tech-specs.md
 │       ├── .codex-plugin/
 │       │   └── plugin.json
@@ -384,8 +389,9 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 ```
 
 - `.agents/plugins/marketplace.json` 让 `codex plugin marketplace add ...` 可以通过标准 marketplace 命令安装 `plugins/codex-write-specs/`
-- `plugins/codex-write-specs/.codex-plugin/plugin.json` 声明 plugin package
-- `plugins/codex-write-specs/commands/writing-tech-specs.md` 提供 `/writing-tech-specs` slash command
+- `plugins/codex-write-specs/.codex-plugin/plugin.json` 声明 plugin package、`Interactive` 能力、skill 路径和 command 路径
+- `plugins/codex-write-specs/commands/writing-tech-specs.md` 提供主要的 `/writing-tech-specs` slash command
+- `plugins/codex-write-specs/commands/codex-write-specs.md` 提供 `/codex-write-specs` plugin 名别名
 - `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面
 - `plugins/codex-write-specs/skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
 - 根目录 `.codex-plugin` 和 `skills` 是兼容 legacy 路径的 symlink

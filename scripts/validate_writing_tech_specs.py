@@ -15,6 +15,7 @@ REPO_REQUIRED_PATHS = [
     Path(".codex-plugin/plugin.json"),
     Path("INSTALL.md"),
     Path("README.md"),
+    Path("plugins/codex-write-specs/commands/codex-write-specs.md"),
     Path("plugins/codex-write-specs/commands/writing-tech-specs.md"),
     Path("skills/writing-tech-specs/SKILL.md"),
     Path("skills/writing-tech-specs/rules"),
@@ -295,6 +296,12 @@ def repo_check(root: Path) -> list[Issue]:
             add_issue(issues, "ERROR", plugin_path, "plugin manifest name must be codex-write-specs")
         if plugin.get("skills") != "./skills/":
             add_issue(issues, "ERROR", plugin_path, "plugin manifest must point skills to ./skills/")
+        if plugin.get("commands") != "./commands/":
+            add_issue(issues, "ERROR", plugin_path, "plugin manifest must point commands to ./commands/")
+        interface = plugin.get("interface")
+        capabilities = interface.get("capabilities") if isinstance(interface, dict) else None
+        if not isinstance(capabilities, list) or "Interactive" not in capabilities:
+            add_issue(issues, "ERROR", plugin_path, "plugin manifest must include Interactive capability for slash commands")
     else:
         add_issue(issues, "ERROR", plugin_path, "plugin manifest must be a JSON object")
 

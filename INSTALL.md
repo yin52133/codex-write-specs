@@ -8,7 +8,7 @@ Use the Codex plugin marketplace command. Do not clone this repository into `~/p
 codex plugin marketplace add yin52133/codex-write-specs --ref main
 ```
 
-This command installs the marketplace declared in `.agents/plugins/marketplace.json`. The marketplace exposes the plugin package at `plugins/codex-write-specs/`, whose `.codex-plugin/plugin.json` loads the `writing-tech-specs` skill from `plugins/codex-write-specs/skills/writing-tech-specs/`.
+This command installs the marketplace declared in `.agents/plugins/marketplace.json`. The marketplace exposes the plugin package at `plugins/codex-write-specs/`, whose `.codex-plugin/plugin.json` loads the `writing-tech-specs` skill from `plugins/codex-write-specs/skills/writing-tech-specs/` and commands from `plugins/codex-write-specs/commands/`.
 
 After adding the marketplace, install or enable `codex-write-specs` from Codex's plugin UI. The marketplace policy is `AVAILABLE`, so adding the marketplace makes the plugin available; installing it enables the plugin.
 
@@ -18,10 +18,11 @@ Headless local verification should show this skill in a new prompt input:
 codex-write-specs:writing-tech-specs
 ```
 
-The plugin also ships a slash command:
+The plugin ships two slash command entries. `/writing-tech-specs` is the primary command; `/codex-write-specs` is a discoverable plugin-name alias.
 
 ```text
 /writing-tech-specs
+/codex-write-specs
 ```
 
 ## Upgrade
@@ -61,7 +62,7 @@ For published usage, prefer the GitHub command with `--ref main`.
 
 ## Verify
 
-Start a new Codex session after install. The plugin should expose the `writing-tech-specs` skill and apply when writing implementation plans, technical specs, migration plans, rollout plans, interface contracts, state machines, or architecture docs.
+Start a new Codex session after install. The plugin should expose the `writing-tech-specs` skill and show `/writing-tech-specs` plus `/codex-write-specs` in slash command discovery.
 
 Generated design packages should default to:
 

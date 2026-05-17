@@ -18,6 +18,7 @@
     "html"
   ],
   "skills": "./skills/",
+  "commands": "./commands/",
   "interface": {
     "displayName": "Codex Write Specs",
     "shortDescription": "Write buildable technical specs as HTML-first design packages.",
@@ -25,6 +26,7 @@
     "developerName": "yin52133",
     "category": "Productivity",
     "capabilities": [
+      "Interactive",
       "Write"
     ],
     "websiteURL": "https://github.com/yin52133/codex-write-specs",
