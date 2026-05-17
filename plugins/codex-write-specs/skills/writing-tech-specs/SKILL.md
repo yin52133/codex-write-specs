@@ -15,6 +15,8 @@ Generalized does not mean structure-free. When a project does not already have a
 
 Default new design output is HTML. Markdown is a legacy fallback for existing Markdown-only canonical docs, explicit user requests, or review systems that cannot render HTML. Execution checklists remain JSON.
 
+Plans must be goal-driven. Each implementation slice needs an explicit goal, the smallest necessary change boundary, and a verification signal that can pass or fail.
+
 ## Truthfulness and Failure Semantics
 
 Be factual. Do not add user-pleasing filler or write a smoother design than the real constraints support.
@@ -150,5 +152,6 @@ Detailed rules are in the `rules/` directory:
 - [Filesystem layout rules](rules/filesystem-layout-rules.md) — how to document repo trees, ownership boundaries, and run-scoped output layouts
 - [Contract rules](rules/contract-rules.md) — interface, schema, state machine, and storage semantics format
 - [Acceptance rules](rules/acceptance-rules.md) — how to write checkable completion criteria
+- [Goal-driven development rules](rules/goal-driven-development-rules.md) — assumptions, simplicity boundaries, surgical changes, and phase verification loops
 - [Style rules](rules/style-rules.md) — what to exclude, how to keep prose direct, and how to avoid rhetorical filler
 - [Review checklist](rules/review-checklist.md) — hard gate before handoff

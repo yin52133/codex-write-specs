@@ -152,19 +152,23 @@ For planning documents, this section is the execution plan. It must describe dis
 
 ```
 Phase 1: ownership model and write path
+  Goal: one worker owns a retry handoff at a time
   Includes: lease record, status update, recovery marker
-  Done when: a timed-out job is reclaimed once and only once in the test matrix
+  Verify: a timed-out job is reclaimed once and only once in the test matrix
   Blocks: retry recovery depends on the ownership record landing first
 
 Phase 2: retry and recovery flow
+  Goal: interrupted jobs resume without duplicate execution
   Includes: retry scheduler, reclaim path, operator visibility
-  Done when: interrupted jobs resume cleanly and duplicate execution count stays at 0
+  Verify: interrupted jobs resume cleanly and duplicate execution count stays at 0
   Blocks: rollout validation depends on recovery telemetry
 ```
 
-"Done when" must describe observable behavior, not "code is written".
+`Goal` states the outcome of the phase. `Verify` must describe observable behavior, not "code is written".
 If two phases say the same thing with different wording, merge them.
 If a phase entry re-explains the architecture instead of describing what lands in that phase, rewrite it.
+
+See [goal-driven-development-rules.md](goal-driven-development-rules.md) for assumptions, simplicity boundaries, surgical change boundaries, and phase verification loops.
 
 ---
 

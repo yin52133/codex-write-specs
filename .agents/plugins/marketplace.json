@@ -8,7 +8,7 @@
       "name": "codex-write-specs",
       "source": {
         "source": "local",
-        "path": "."
+        "path": "./plugins/codex-write-specs"
       },
       "policy": {
         "installation": "INSTALLED_BY_DEFAULT",

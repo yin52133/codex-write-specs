@@ -55,8 +55,12 @@ REQUEST_PARROTING_PHRASES = [
 
 PHASE_DETAIL_MARKERS = [
     "done when",
+    "verify:",
+    "goal:",
     "includes:",
     "blocks:",
+    "验证",
+    "目标",
     "完成信号",
     "完成时",
     "依赖",
@@ -307,10 +311,10 @@ def repo_check(root: Path) -> list[Issue]:
             isinstance(entry, dict)
             and entry.get("name") == "codex-write-specs"
             and isinstance(entry.get("source"), dict)
-            and entry["source"].get("path") == "."
+            and entry["source"].get("path") == "./plugins/codex-write-specs"
             for entry in entries
         ):
-            add_issue(issues, "ERROR", marketplace_path, "marketplace must expose codex-write-specs from the repository root")
+            add_issue(issues, "ERROR", marketplace_path, "marketplace must expose codex-write-specs from ./plugins/codex-write-specs")
     else:
         add_issue(issues, "ERROR", marketplace_path, "marketplace manifest must be a JSON object")
 

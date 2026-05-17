@@ -8,7 +8,15 @@ Use the Codex plugin marketplace command. Do not clone this repository into `~/p
 codex plugin marketplace add yin52133/codex-write-specs --ref main
 ```
 
-This command installs the marketplace declared in `.agents/plugins/marketplace.json`. The marketplace exposes the root plugin declared in `.codex-plugin/plugin.json`, which loads the `writing-tech-specs` skill from `skills/writing-tech-specs/`.
+This command installs the marketplace declared in `.agents/plugins/marketplace.json`. The marketplace exposes the plugin package at `plugins/codex-write-specs/`, whose `.codex-plugin/plugin.json` loads the `writing-tech-specs` skill from `plugins/codex-write-specs/skills/writing-tech-specs/`.
+
+After adding the marketplace, install or enable `codex-write-specs` from Codex's plugin UI if your Codex build separates marketplace registration from plugin installation.
+
+Headless local verification should show this skill in a new prompt input:
+
+```text
+codex-write-specs:writing-tech-specs
+```
 
 ## Upgrade
 

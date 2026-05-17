@@ -20,6 +20,7 @@ Full install and troubleshooting guide: [INSTALL.md](INSTALL.md).
 - truthfulness over user-pleasing prose; if a requirement is broken, unsafe, or underspecified, say so directly
 - explicit failure semantics; do not invent silent success, silent skip, or best-effort fallback unless the design actually requires it
 - explicit boundaries, ownership, call order, and failure branches
+- goal-driven implementation phases with explicit verification signals
 - HTML-first design docs by default, with Markdown kept as a legacy fallback when the repo or reviewer requires it
 - indexed `index.html` entry docs plus submodule HTML pages for detailed design
 - Mermaid-backed UML diagrams for boundaries, flows, state machines, schemas, classes, rollout timelines, and other visual design needs
@@ -48,6 +49,7 @@ The `rules/` directory covers:
 | `filesystem-layout-rules.md` | how to document repo-local or external output layouts with a stable root and ownership rules |
 | `contract-rules.md` | interface, schema, state machine, storage semantics, and explicit failure behavior |
 | `acceptance-rules.md` | checkable completion criteria and zero-tolerance wording |
+| `goal-driven-development-rules.md` | assumptions, simplicity boundaries, surgical changes, and phase verification loops |
 | `style-rules.md` | direct prose, anti-repetition rules, wording constraints, and truthfulness rules |
 | `review-checklist.md` | final handoff gate |
 
@@ -56,6 +58,7 @@ The `rules/` directory covers:
 This skill treats spec work as build design, not narration.
 
 - implementation plans can use the full spec structure
+- every implementation phase should state its goal, scoped changes, verification check, and blocking dependency
 - new design packages default to `design/index.html` plus detailed `design/modules/*.html` pages
 - Mermaid diagrams must render directly in HTML through a configured Mermaid runtime
 - execution checklists stay in structured JSON, normally `design/checklist.json`
@@ -94,7 +97,7 @@ For local development of this repository:
 codex plugin marketplace add /home/ps/project/codex-write-specs
 ```
 
-This repository includes `.agents/plugins/marketplace.json`, which exposes the root plugin at `.codex-plugin/plugin.json` and installs `codex-write-specs` by default.
+This repository includes `.agents/plugins/marketplace.json`, which exposes the plugin package at `plugins/codex-write-specs/` and installs `codex-write-specs` by default.
 
 See [INSTALL.md](INSTALL.md) for upgrade, remove, local development install, and verification commands.
 
@@ -131,34 +134,41 @@ The repo is intentionally small:
 │   └── plugins/
 │       └── marketplace.json
 ├── .codex-plugin/
-│   └── plugin.json
+│   └── plugin.json -> plugins/codex-write-specs/.codex-plugin/plugin.json
 ├── INSTALL.md
 ├── README.md
 ├── LICENSE
 ├── scripts/
 │   └── validate_writing_tech_specs.py
-├── skills/
-│   └── writing-tech-specs/
-│       ├── SKILL.md
-│       └── rules/
-│           ├── output-package.md
-│           ├── html-output-rules.md
-│           ├── required-sections.md
-│           ├── diagram-rules.md
-│           ├── mermaid-uml-rules.md
-│           ├── filesystem-layout-rules.md
-│           ├── contract-rules.md
-│           ├── acceptance-rules.md
-│           ├── style-rules.md
-│           └── review-checklist.md
+├── skills -> plugins/codex-write-specs/skills
+├── plugins/
+│   └── codex-write-specs/
+│       ├── .codex-plugin/
+│       │   └── plugin.json
+│       └── skills/
+│           └── writing-tech-specs/
+│               ├── SKILL.md
+│               └── rules/
+│                   ├── output-package.md
+│                   ├── html-output-rules.md
+│                   ├── required-sections.md
+│                   ├── diagram-rules.md
+│                   ├── mermaid-uml-rules.md
+│                   ├── filesystem-layout-rules.md
+│                   ├── contract-rules.md
+│                   ├── acceptance-rules.md
+│                   ├── goal-driven-development-rules.md
+│                   ├── style-rules.md
+│                   └── review-checklist.md
 └── tests/
     └── test_validate_writing_tech_specs.py
 ```
 
-- `.agents/plugins/marketplace.json` lets `codex plugin marketplace add ...` install this repository through the standard marketplace command
-- `.codex-plugin/plugin.json` declares the repository root as a Codex plugin
-- `skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface
-- `skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
+- `.agents/plugins/marketplace.json` lets `codex plugin marketplace add ...` install `plugins/codex-write-specs/` through the standard marketplace command
+- `plugins/codex-write-specs/.codex-plugin/plugin.json` declares the plugin package
+- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` is the skill entry point and routing surface
+- `plugins/codex-write-specs/skills/writing-tech-specs/rules/` holds the detailed writing and handoff rules
+- root `.codex-plugin` and `skills` are compatibility symlinks for legacy paths
 - `scripts/validate_writing_tech_specs.py` validates the repo, candidate specs, and pre-send leakage checks
 - `tests/test_validate_writing_tech_specs.py` covers the validator behavior
 
@@ -223,6 +233,7 @@ codex plugin marketplace add yin52133/codex-write-specs --ref main
 - 先直接写问题，不先铺背景
 - 实事求是，不为了讨好使用者把有问题的需求写得像没问题一样
 - 错误语义要明确；不要默认加静默成功、静默跳过、best-effort 兜底，除非设计真的要求这样做
+- 实施阶段要面向目标，并写清楚可验证信号
 - 新设计文档默认输出 HTML；Markdown 只作为已有 Markdown 规范、显式要求或渲染环境受限时的 legacy fallback
 - 默认用带索引的 `index.html` 加子模块 HTML 页面承载详细设计
 - 用 Mermaid 绘制 UML 和流程图，并在 HTML 中配置运行时，让图可以直接渲染
@@ -252,6 +263,7 @@ codex plugin marketplace add yin52133/codex-write-specs --ref main
 | `filesystem-layout-rules.md` | 如何用稳定根路径 + tree/prefix layout + ownership 规则描述目录和输出布局 |
 | `contract-rules.md` | 接口、schema、状态机、存储语义，以及失败行为如何写清楚 |
 | `acceptance-rules.md` | 如何写可检查的完成信号和零容忍约束 |
+| `goal-driven-development-rules.md` | 假设、简化边界、外科手术式变更和阶段验证循环 |
 | `style-rules.md` | 直接表达、反重复、禁用措辞，以及“不要讨好式兜底”的写法约束 |
 | `review-checklist.md` | 最终交付前的硬检查 |
 
@@ -260,6 +272,7 @@ codex plugin marketplace add yin52133/codex-write-specs --ref main
 这个 skill 把写 spec 当成“可施工设计”，不是“叙述性文档”。
 
 - implementation plan 可以使用完整 spec 结构
+- 每个实施阶段都应写目标、变更范围、验证检查和阻塞依赖
 - 新设计包默认使用 `design/index.html` 和详细的 `design/modules/*.html`
 - HTML 中的 Mermaid 图必须配置运行时并能直接渲染
 - 执行 checklist 保持结构化 JSON，通常是 `design/checklist.json`
@@ -298,7 +311,7 @@ codex plugin marketplace add https://github.com/yin52133/codex-write-specs
 codex plugin marketplace add /home/ps/project/codex-write-specs
 ```
 
-本仓库包含 `.agents/plugins/marketplace.json`，它会通过标准 marketplace 命令暴露仓库根目录下的 `.codex-plugin/plugin.json`，并默认安装 `codex-write-specs`。
+本仓库包含 `.agents/plugins/marketplace.json`，它会通过标准 marketplace 命令暴露 `plugins/codex-write-specs/` 下的 plugin package，并默认安装 `codex-write-specs`。
 
 升级、移除、本地开发安装和验证命令见 [INSTALL.md](INSTALL.md)。
 
@@ -335,34 +348,41 @@ Legacy skill-only 安装只作为旧版 Codex 没有 `codex plugin marketplace` 
 │   └── plugins/
 │       └── marketplace.json
 ├── .codex-plugin/
-│   └── plugin.json
+│   └── plugin.json -> plugins/codex-write-specs/.codex-plugin/plugin.json
 ├── INSTALL.md
 ├── README.md
 ├── LICENSE
 ├── scripts/
 │   └── validate_writing_tech_specs.py
-├── skills/
-│   └── writing-tech-specs/
-│       ├── SKILL.md
-│       └── rules/
-│           ├── output-package.md
-│           ├── html-output-rules.md
-│           ├── required-sections.md
-│           ├── diagram-rules.md
-│           ├── mermaid-uml-rules.md
-│           ├── filesystem-layout-rules.md
-│           ├── contract-rules.md
-│           ├── acceptance-rules.md
-│           ├── style-rules.md
-│           └── review-checklist.md
+├── skills -> plugins/codex-write-specs/skills
+├── plugins/
+│   └── codex-write-specs/
+│       ├── .codex-plugin/
+│       │   └── plugin.json
+│       └── skills/
+│           └── writing-tech-specs/
+│               ├── SKILL.md
+│               └── rules/
+│                   ├── output-package.md
+│                   ├── html-output-rules.md
+│                   ├── required-sections.md
+│                   ├── diagram-rules.md
+│                   ├── mermaid-uml-rules.md
+│                   ├── filesystem-layout-rules.md
+│                   ├── contract-rules.md
+│                   ├── acceptance-rules.md
+│                   ├── goal-driven-development-rules.md
+│                   ├── style-rules.md
+│                   └── review-checklist.md
 └── tests/
     └── test_validate_writing_tech_specs.py
 ```
 
-- `.agents/plugins/marketplace.json` 让 `codex plugin marketplace add ...` 可以通过标准 marketplace 命令安装这个仓库
-- `.codex-plugin/plugin.json` 把仓库根目录声明为 Codex plugin
-- `skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面
-- `skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
+- `.agents/plugins/marketplace.json` 让 `codex plugin marketplace add ...` 可以通过标准 marketplace 命令安装 `plugins/codex-write-specs/`
+- `plugins/codex-write-specs/.codex-plugin/plugin.json` 声明 plugin package
+- `plugins/codex-write-specs/skills/writing-tech-specs/SKILL.md` 是 skill 入口和触发面
+- `plugins/codex-write-specs/skills/writing-tech-specs/rules/` 放细化的写作规则和交付前 gate
+- 根目录 `.codex-plugin` 和 `skills` 是兼容 legacy 路径的 symlink
 - `scripts/validate_writing_tech_specs.py` 负责仓库自检、spec 校验和发送前泄露门禁
 - `tests/test_validate_writing_tech_specs.py` 覆盖校验器行为
 

@@ -39,7 +39,7 @@ class RepoCheckTests(unittest.TestCase):
                         "plugins": [
                             {
                                 "name": "codex-write-specs",
-                                "source": {"source": "local", "path": "."},
+                                "source": {"source": "local", "path": "./plugins/codex-write-specs"},
                                 "policy": {"installation": "INSTALLED_BY_DEFAULT", "authentication": "ON_USE"},
                                 "category": "Productivity",
                             }

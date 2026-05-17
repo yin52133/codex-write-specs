@@ -47,3 +47,21 @@ Bad: "the code is written and reviewed"
 Bad: "the module is complete"
 Good: "replaying the same request key returns the original result and writes no second row"
 Good: "a timed-out job is reclaimed once and only once across the recovery test matrix"
+
+## Phase Verification
+
+When acceptance criteria feed implementation phases, use a `Verify` line in the phase and point it to the observable signal.
+
+Good:
+
+```text
+Phase 1: request idempotency
+  Goal: repeated create requests produce one side effect
+  Changes: request ledger, uniqueness check, duplicate response path
+  Verify: replaying the same request key returns the original result and writes no second row
+```
+
+Bad:
+- `Verify: implementation complete`
+- `Verify: manually test the integration`
+- `Verify: works end to end`

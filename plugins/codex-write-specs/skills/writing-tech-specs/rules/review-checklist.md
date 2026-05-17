@@ -57,8 +57,11 @@ Run this before handing off the spec. Every unchecked applicable item means the 
 
 - [ ] In-scope work is listed explicitly
 - [ ] Out-of-scope work is listed explicitly
+- [ ] Assumptions that affect design, phase order, or verification are stated explicitly
+- [ ] Each implementation phase has a goal, scoped changes, verification signal, and blocker/dependency where applicable
 - [ ] Phases or rollout steps have observable done signals where applicable
 - [ ] Each phase describes a distinct work slice instead of restating architecture or scope
+- [ ] No phase includes speculative features, unused configurability, or unrelated refactors
 
 ## Incremental Updates Only
 
