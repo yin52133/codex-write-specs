@@ -1,6 +1,6 @@
 {
   "name": "codex-write-specs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Codex plugin for writing detailed, buildable technical specs with HTML-first design documents and JSON execution checklists.",
   "author": {
     "name": "yin52133",
