@@ -10,7 +10,9 @@ codex plugin marketplace add yin52133/codex-write-specs --ref main
 
 This command installs the marketplace declared in `.agents/plugins/marketplace.json`. The marketplace exposes the plugin package at `plugins/codex-write-specs/`, whose `.codex-plugin/plugin.json` loads the `writing-tech-specs` skill from `plugins/codex-write-specs/skills/writing-tech-specs/` and commands from `plugins/codex-write-specs/commands/`.
 
-After adding the marketplace, install or enable `codex-write-specs` from Codex's plugin UI. The marketplace policy is `AVAILABLE`, so adding the marketplace makes the plugin available; installing it enables the plugin.
+After adding the marketplace, install or enable `codex-write-specs` from Codex's plugin UI. The marketplace policy is `AVAILABLE`, so adding the marketplace makes the plugin available; installing it enables the plugin and materializes the plugin cache under `~/.codex/plugins/cache/...`.
+
+On Codex CLI builds that do not expose a `codex plugin install` subcommand, this second step is still required; it is performed by the Codex plugin UI through the app-server `plugin/install` API. Do not copy files into `~/.codex/plugins/cache` as the installation method.
 
 Headless local verification should show this skill in a new prompt input:
 
@@ -37,7 +39,7 @@ codex plugin marketplace upgrade yin52133-codex-write-specs
 codex plugin marketplace remove yin52133-codex-write-specs
 ```
 
-This removes the marketplace registration. If the plugin was enabled in config, disable or uninstall `codex-write-specs` from Codex's plugin UI first.
+This removes the marketplace registration. If the plugin was enabled in config, disable or uninstall `codex-write-specs` from Codex's plugin UI first. Uninstalling removes the installed plugin cache; removing the marketplace only removes the source registration.
 
 ## Remove Older Broken Marketplace Name
 
@@ -63,6 +65,13 @@ For published usage, prefer the GitHub command with `--ref main`.
 ## Verify
 
 Start a new Codex session after install. The plugin should expose the `writing-tech-specs` skill and show `/writing-tech-specs` plus `/codex-write-specs` in slash command discovery.
+
+Headless verification should show the installed cache version in prompt input:
+
+```text
+codex-write-specs:writing-tech-specs
+.../plugins/cache/yin52133-codex-write-specs/codex-write-specs/0.2.1/...
+```
 
 Generated design packages should default to:
 
