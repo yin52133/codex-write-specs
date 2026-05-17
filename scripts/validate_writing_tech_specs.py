@@ -15,6 +15,7 @@ REPO_REQUIRED_PATHS = [
     Path(".codex-plugin/plugin.json"),
     Path("INSTALL.md"),
     Path("README.md"),
+    Path("plugins/codex-write-specs/commands/writing-tech-specs.md"),
     Path("skills/writing-tech-specs/SKILL.md"),
     Path("skills/writing-tech-specs/rules"),
 ]

@@ -31,6 +31,10 @@ class RepoCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "skills" / "writing-tech-specs" / "rules").mkdir(parents=True)
+            (root / "plugins" / "codex-write-specs" / "commands").mkdir(parents=True)
+            (root / "plugins" / "codex-write-specs" / "commands" / "writing-tech-specs.md").write_text(
+                "# /writing-tech-specs\n", encoding="utf-8"
+            )
             (root / ".agents" / "plugins").mkdir(parents=True)
             (root / ".agents" / "plugins" / "marketplace.json").write_text(
                 json.dumps(
@@ -40,7 +44,7 @@ class RepoCheckTests(unittest.TestCase):
                             {
                                 "name": "codex-write-specs",
                                 "source": {"source": "local", "path": "./plugins/codex-write-specs"},
-                                "policy": {"installation": "INSTALLED_BY_DEFAULT", "authentication": "ON_USE"},
+                                "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
                                 "category": "Productivity",
                             }
                         ],
