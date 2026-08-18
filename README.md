@@ -1,3 +1,5 @@
+
+
 <a id="english"></a>
 
 # codex-write-specs
@@ -205,7 +207,7 @@ What each mode checks:
 - `repo-check`: repository self-check for plugin manifest, `README.md`, `SKILL.md`, `rules/`, local links, and rule-list drift
 - `spec-check`: required structure for Markdown or HTML plus high-confidence bad smells such as request parroting, missing concrete phase details, vague acceptance language, and silent-success fallback semantics
 - `checklist-check`: validates that execution tracking is JSON and each item has required spec linkage and completion fields
-- `preflight-send`: privacy and leakage gate before sending a spec to any API; blocks obvious secrets, private absolute paths, and custom blocked terms/domains
+- `preflight-send`: privacy and leakage gate before sending a spec to any API; blocks obvious secrets, private absolute paths, and custom blocked terms/domains/path prefixes/repo names
 
 Optional preflight config:
 
